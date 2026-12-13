@@ -5,7 +5,6 @@ runtime/
 node_modules/
 .idea/
 .vscode/
-.claude/
 .github/
 docs/
 tests/

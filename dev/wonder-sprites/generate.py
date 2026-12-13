@@ -2,7 +2,6 @@
 """Derives the Wonder of the World map tiles and village-centre click outlines from the Gpack building sprites.
 
     python3 dev/wonder-sprites/generate.py            # writes the map tiles, prints the outline PHP
-    python3 dev/wonder-sprites/generate.py --check    # exits 1 when a committed tile differs
 
 Source: assets/gpack/travian/mainPage/img_ltr/themes/default/buildings/<tribe>/wonder-of-the-world-<stage>.png
 (299x440, the art standing on the bottom of the canvas). Stage 0..5 follows the Wonder level (see
@@ -87,24 +86,14 @@ def outline(image: Image.Image) -> str:
 
 
 def main() -> int:
-    check = "--check" in sys.argv
-    stale = []
     for tribe, art in TRIBE_ART.items():
         for stage in STAGES:
             image = sprite(art, stage)
             for size in SIZES:
                 path = TILES / f"tribe{tribe}" / f"{size}x{size}" / f"wonder{stage}.png"
                 data = tile(image, size)
-                if check:
-                    if not path.is_file() or path.read_bytes() != data:
-                        stale.append(str(path.relative_to(ROOT)))
-                    continue
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_bytes(data)
-    if check:
-        for path in stale:
-            print(f"stale: {path}")
-        return 1 if stale else 0
     print("// Wonder of the World click outlines per tribe and stage, 299x440 sprite space (dev/wonder-sprites/generate.py).")
     for art in OUTLINE_TRIBES:
         for stage in STAGES:

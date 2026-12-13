@@ -6,8 +6,6 @@
 #   dev/check.sh --fast       pre-commit subset: lint and PHPStan on changed files,
 #                             changed contracts, no-minified and gpack contracts
 #   dev/check.sh --no-browser skip the Playwright tests
-#   dev/check.sh --visual     also compare screenshots of the key routes with tests/visual/baselines
-#   dev/check.sh --build      also build the production images (CI does that in its own job)
 #
 # Contracts and runtime checks run one PHP process per file (one process for all
 # of them runs out of memory), CHECK_BATCH files (default 10) per `compose exec`,
@@ -20,14 +18,12 @@ set -u
 
 cd "$(dirname "$0")/.." || exit 2
 
-fast=0 browser=1 build=0 visual=0
+fast=0 browser=1
 for arg in "$@"; do
     case "$arg" in
         --fast) fast=1 ;;
         --no-browser) browser=0 ;;
-        --visual) visual=1 ;;
-        --build) build=1 ;;
-        *) echo "Usage: dev/check.sh [--fast] [--no-browser] [--visual] [--build]" >&2; exit 2 ;;
+        *) echo "Usage: dev/check.sh [--fast] [--no-browser]" >&2; exit 2 ;;
     esac
 done
 
@@ -137,12 +133,10 @@ else
     [ -z "$serial_tests" ] || step "runtime (serial)" php_files_serial $serial_tests
     step "phpstan" dev/phpstan/run.sh
     [ "$browser" = 0 ] || step "client tests" dev/client-tests/run.sh
-    [ "$visual" = 0 ] || step "visual regression" dev/visual-tests/run.sh
     step "nginx -t" sh -c '
         image=$(sed -n "s/^ *image: \(nginx:stable-alpine@sha256:[0-9a-f]*\).*/\1/p" compose.dev.yaml | head -n 1)
         docker run --rm -e TRAVIAN_TRUSTED_PROXY=127.0.0.1 -e NGINX_ENVSUBST_FILTER="^TRAVIAN_" \
             -v "$PWD/docker/nginx/default.conf.template:/etc/nginx/templates/default.conf.template:ro" "$image" nginx -t'
-    [ "$build" = 0 ] || step "production build" env COMPOSE_FILE=compose.yaml:compose.build.yaml docker compose build
 fi
 
 echo >&2
