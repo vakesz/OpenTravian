@@ -294,7 +294,7 @@ class MasterBuilder
             if ($item_id <> Gid::WONDER_OF_THE_WORLD) {
                 $cost = Formulas::buildingUpgradeCosts($item_id, $level);
                 if (!$this->isResourcesAvailable($village, $cost)) {
-                    $commence += $this->calcualteAvailable($village, $cost);
+                    $commence += $this->calculateAvailable($village, $cost);
                 }
             }
             if ($commence <> $row['commence']) {
@@ -350,7 +350,7 @@ class MasterBuilder
      * @param array<string, mixed> $data vdata row
      * @param array<int, int|float> $costs
      */
-    private function calcualteAvailable(array $data, array $costs): float
+    private function calculateAvailable(array $data, array $costs): float
     {
         $curRes = [(float) $data['wood'], (float) $data['clay'], (float) $data['iron'], (float) $data['crop']];
         // Net crop: population and troops eat from the gross production — the same figure

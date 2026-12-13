@@ -72,14 +72,10 @@ dev/phpstan/run.sh game                # one target (game, api or tests); PHPSTA
 
 ## Local differences
 
-Contract tests check these rules.
+Most of these rules are checked by contract tests.
 
 - Video rewards are intentionally absent. Daily quests award 25, 50, 75, and 100 points, and the other quests add up to 100 points, with no Watch-video control and no video-bonus path (adventure duration and danger, resource production boost, build, smithy and academy speed-ups, daily video quests, and the build `vft` token).
 - **Train maximum**, on every unit row of a troop building, queues the whole affordable amount and charges it like a typed order. It exists only while the `speedShortcuts` world rule is on.
 - **Smithy gold max.** **Upgrade to max level** (default 20 gold, `smithyMaxLevelGold`) sets that unit's smithy level to 20 and clears its queued research. **Upgrade all to max level** (default 100 gold, `smithyUpgradeAllToMaxGold`) does the same for every unit. Both charge gold only. Prices and behaviour are in [Speed-world shortcuts](#local-differences).
 - World stats (`/homepage/world`) is a local-only public page reached by direct URL. No footer or menu links to it.
-- **World speed.** Worlds may run at any speed from 1× through 1,000,000,000×.
-  Economic speed scales construction, training, research, production and merchants;
-  troop/hero movement, capacities, protection, hero regeneration and other curves are
-  moderated in `Game\WorldSpeedProfile`. Speed-world shortcuts exist (see above), and
-  the formulas are pinned by the speed tests in `tests/contracts/` and `tests/runtime/`.
+- **World speed.** Worlds may run at any speed from 1× through 1,000,000,000×. Economic speed scales construction, training, research, production and merchants; troop/hero movement, capacities, protection, hero regeneration and other curves are moderated in `Game\WorldSpeedProfile`. Speed-world shortcuts exist (see above), and the formulas are pinned by the speed tests in `tests/contracts/` and `tests/runtime/`.

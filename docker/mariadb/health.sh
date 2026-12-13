@@ -9,7 +9,7 @@
 # TRAVIAN_MARIADB_SLOW_LOG_KEEP are kept) and the server is told to reopen a fresh slow.log.
 #
 # "rotate-only" skips the health check and TRAVIAN_SLOW_LOG_FILE / TRAVIAN_SLOW_LOG_FLUSH replace
-# the log path and the flush command; tests/contracts/test-slow-log-rotation-contract.php uses them.
+# the log path and the flush command.
 
 if [ "$1" != "rotate-only" ]; then
     healthcheck.sh --connect --innodb_initialized || exit 1

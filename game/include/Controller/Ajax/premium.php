@@ -522,11 +522,10 @@ class premium extends AjaxBase
         $village = Village::getInstance();
         $currentResources = $village->getCurrentResources();
         $limits = [(int) $village->get("maxstore"), (int) $village->get("maxstore"), (int) $village->get("maxstore"), (int) $village->get("maxcrop")];
-        $deliverable = 0;
         for ($i = 0; $i < 4; ++$i) {
-            $deliverable += min($resources[$i], max(0, $limits[$i] - $currentResources[$i]));
+            $resources[$i] = min($resources[$i], max(0, $limits[$i] - $currentResources[$i]));
         }
-        if ($deliverable <= 0) {
+        if (array_sum($resources) <= 0) {
             $this->unavailablePremiumAction();
             return;
         }

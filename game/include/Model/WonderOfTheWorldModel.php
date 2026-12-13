@@ -219,7 +219,8 @@ class WonderOfTheWorldModel
     {
         $attack = [];
         for ($nr = 1; $nr <= 8; ++$nr) {
-            $attack[$nr] = Formulas::uCombatStats(nrToUnitId($nr, 4))['off'];
+            // Tribe 5 (Natars): the race the waves are sent and resolved with.
+            $attack[$nr] = Formulas::uCombatStats(nrToUnitId($nr, 5))['off'];
         }
 
         return $attack;
@@ -261,8 +262,8 @@ class WonderOfTheWorldModel
      * attack) follows the strongest offensive players' current garrison troops, mapped slot-for-slot onto
      * Natar unit numbers 1-8, while the *magnitude* per level (total attack budget and the first wave's
      * share of it) stays comparable to the former hard-coded table in LEVEL_CURVE, the only per-level data
-     * in the repo. With no offender troops to shape from, the LEVEL_CURVE shape at that level is reused, so
-     * the result then reproduces the old waves up to rounding.
+     * in the repo. With no offender troops to shape from, the LEVEL_CURVE waves at that level are returned
+     * unchanged.
      *
      * @param array<int, int> $offenderTroopTotals troop totals keyed by unit number (1-8)
      * @param array<int, int> $natarAttackByNr attack value per unit number (1-8)
@@ -292,10 +293,7 @@ class WonderOfTheWorldModel
             $offenderAttack += $shares[$nr];
         }
         if ($offenderAttack <= 0.0) {
-            $shares = [];
-            for ($nr = 1; $nr <= 8; ++$nr) {
-                $shares[$nr] = (($curveWaveOne[$nr] ?? 0) + ($curveWaveTwo[$nr] ?? 0)) * ($natarAttackByNr[$nr] ?? 0);
-            }
+            return [$curveWaveOne, $curveWaveTwo];
         }
 
         $waves = [];

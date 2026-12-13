@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 // Wonder-of-the-World level-up waves: shape from the strongest offenders' troops, magnitude from the
 // retained per-level curve. Pure-derivation checks only (no DB): attack values are the Natar tribe's
-// base attack per unit number from Formulas unit data (tribe 4, slots 1-8).
+// base attack per unit number from Formulas unit data (tribe 5, slots 1-8) — the race the waves are
+// sent and resolved with, so budgets here are battle attack, not Nature-tribe attack.
 
 require_once dirname(__DIR__, 2) . '/game/include/Model/WonderOfTheWorldModel.php';
 
@@ -18,7 +19,7 @@ function expectWaves(bool $condition, string $message): void
     }
 }
 
-$attack = [1 => 10, 2 => 20, 3 => 60, 4 => 80, 5 => 50, 6 => 100, 7 => 250, 8 => 450];
+$attack = [1 => 20, 2 => 65, 3 => 100, 4 => 0, 5 => 155, 6 => 170, 7 => 250, 8 => 60];
 $waveAttack = static function (array $wave) use ($attack): float {
     $total = 0.0;
     foreach ($wave as $nr => $count) {

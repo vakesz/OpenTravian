@@ -359,12 +359,14 @@ class GameView
                     TimezoneHelper::autoDateString($offer['offer'], true)
                 );
             } elseif ($row['autoType'] == 2) {
-                $reason = TruceDay::getReasonId();
-                $view->vars['content'] .= sprintf(
-                    T('Truce', "infobox_reasons.{$reason}"),
-                    TimezoneHelper::autoDateString(TruceDay::getFrom(), true),
-                    TimezoneHelper::autoDateString(TruceDay::getTo(), true)
-                );
+                if (TruceDay::isActive()) {
+                    $reason = TruceDay::getReasonId();
+                    $view->vars['content'] .= sprintf(
+                        T('Truce', "infobox_reasons.{$reason}"),
+                        TimezoneHelper::autoDateString(TruceDay::getFrom(), true),
+                        TimezoneHelper::autoDateString(TruceDay::getTo(), true)
+                    );
+                }
             } else {
                 $view->vars['content'] .= $row['params'];
             }
