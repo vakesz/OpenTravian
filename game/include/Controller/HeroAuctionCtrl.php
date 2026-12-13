@@ -851,6 +851,9 @@ HTML;
                 $visibleAt = is_array($auction) ? (int) ($auction['visible'] ?? 0) : 0;
                 if ($auction === false || $auction['uid'] == $session->getPlayerId() || ($visibleAt > 0 && $visibleAt > time())) {
                     $this->view->vars['content'] .= '<div class="error">' . T("Auction", "AuctionNotFound") . '</div>';
+                } elseif ($m->sharesIpWith((int) $session->getPlayerId(), (int) $auction['uid'])) {
+                    // Same-IP sellers are hidden from the buy lists; a direct bid on one gets the same answer.
+                    $this->view->vars['content'] .= '<div class="error">' . T("Auction", "AuctionNotFound") . '</div>';
                 } elseif ($auction['finish'] || $auction['time'] < time()) {
                     $this->view->vars['content'] .= '<div class="error">' . T("Auction", "AuctionFinished") . '</div>';
                 } elseif ($m->isBidLocked((int) $session->getPlayerId(), (int) $auction['id'])) {

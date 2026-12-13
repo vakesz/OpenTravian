@@ -88,6 +88,22 @@ class AuctionModel
             . " WHERE mine.uid=$uid AND theirs.uid=$seller)";
     }
 
+    /**
+     * Whether $uid and $otherUid share a recorded address in `log_ip` (the per-pair form of
+     * sameIpSellerExclusionSql, for rejecting a direct bid on a hidden same-IP auction).
+     */
+    public function sharesIpWith(int $uid, int $otherUid): bool
+    {
+        if ($uid <= 0 || $otherUid <= 0 || $uid === $otherUid) {
+            return false;
+        }
+
+        return (bool) DB::getInstance()->fetchScalar(
+            'SELECT EXISTS(SELECT 1 FROM log_ip mine JOIN log_ip theirs ON theirs.ip = mine.ip'
+            . " WHERE mine.uid=$uid AND theirs.uid=$otherUid)"
+        );
+    }
+
     /** @var list<int> players already given a spread-out auction item in this run */
     private static array $given_user_ids = [];
 
