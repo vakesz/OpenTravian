@@ -40,13 +40,9 @@ class Session
     /** @var \Core\Session|null */
     private static $_self;
     private static ?string $claimedFingerprint = null;
-    /** @var mixed */
     public $data;
-    /** @var bool */
     private $isLoggedIn = false;
-    /** @var bool */
     private $isAdmin = false;
-    /** @var bool */
     private $isAdminSet = false;
 
     /** @var DBI */
@@ -97,9 +93,6 @@ class Session
             unset($_SESSION[$this->fixSessionPrefix('uid')]);
         }
 
-        // $m = new AuctionModel();
-        // echo $m->getNewPlaceId($this->getPlayerId());
-        // die;
     }
 
     /**
@@ -171,9 +164,6 @@ class Session
             : '/logout';
     }
 
-    /**
-     * @param mixed $submitted
-     */
     public static function matchesLogoutToken($submitted): bool
     {
         return is_string($submitted) && $submitted !== '' && hash_equals(self::getLogoutToken(), $submitted);
@@ -354,9 +344,6 @@ class Session
     }
 
     /**
-     * @param mixed $uid
-     * @param mixed $username
-     * @param mixed $password
      * @param bool $isSitter
      */
     public function login($uid, $username, $password, $isSitter = false): void
@@ -398,12 +385,6 @@ class Session
         }
     }
 
-    /**
-     * @param mixed $uid
-     * @param mixed $username
-     * @param mixed $password
-     * @param mixed $isSitter
-     */
     private function establishSession($uid, $username, $password, $isSitter = false): void
     {
         session_regenerate_id(true);
@@ -495,7 +476,6 @@ class Session
 
     /**
      * @param string $name
-     * @return mixed
      */
     public function get($name)
     {
@@ -506,9 +486,6 @@ class Session
         return $this->data[$name];
     }
 
-    /**
-     * @return mixed
-     */
     public function getAdminUid()
     {
         if ($this->isAdminInAnotherAccount()) {
@@ -517,9 +494,6 @@ class Session
         return isset($_SESSION[$this->fixSessionPrefix('uid')]) ? $_SESSION[$this->fixSessionPrefix('uid')] : 1e9;
     }
 
-    /**
-     * @return mixed
-     */
     public function isAdmin()
     {
         if ($this->isAdminSet) {
@@ -529,7 +503,6 @@ class Session
         $isAdmin = (isset($this->data['id']) && AdminAccounts::isAdmin((int)$this->data['id']))
             || (isset($_SESSION[$admin_uid]) && AdminAccounts::isAdmin((int)$_SESSION[$admin_uid]));
         if ($isAdmin && !$this->checkAdminIP()) {
-            //die("Access denied.");
         }
         $this->isAdminSet = true;
         $this->isAdmin = $isAdmin;
@@ -594,8 +567,6 @@ class Session
 
     /**
      * Constant-time comparison of a submitted token with the session token.
-     *
-     * @param mixed $submitted
      */
     public static function matchesChecker($submitted): bool
     {
@@ -623,8 +594,6 @@ class Session
      * request always sees the first one's claim. Repeated calls within one request agree.
      * A page rendered in between (see pageRendered()) ends the guard: repeating the action
      * from a freshly opened page, such as the next level of the same building, is deliberate.
-     *
-     * @param mixed $submitted
      */
     public static function claimAction($submitted): bool
     {
@@ -682,16 +651,12 @@ class Session
         return $this->get("isSitter") == 1;
     }
 
-    /**
-     * @return mixed
-     */
     public function getSitterPermissions()
     {
         return $this->get("sitterPermissions");
     }
 
     /**
-     * @param mixed $permission
      * @return (int|string)|bool
      */
     public function hasAlliancePermission($permission)
@@ -703,42 +668,27 @@ class Session
         return $this->data['alliance_role'] & $permission;
     }
 
-    /**
-     * @param mixed $ok
-     */
     public function updatePublicMsg($ok): void
     {
         $this->db->run("UPDATE users SET ok=? WHERE id=?", [$ok, $this->data['id']]);
         $this->data['ok'] = $ok;
     }
 
-    /**
-     * @return mixed
-     */
     public function getDisplay()
     {
         return $this->data['display'];
     }
 
-    /**
-     * @return mixed
-     */
     public function getQuestBattle()
     {
         return $this->data['qst_battle'];
     }
 
-    /**
-     * @param mixed $value
-     */
     public function setQuestBattle($value): void
     {
         $this->data['qst_battle'] = $value;
     }
 
-    /**
-     * @return mixed
-     */
     public function getQuestWorld()
     {
         return $this->data['qst_world'];
@@ -767,8 +717,6 @@ class Session
      * request. Reading it never writes: a signed-in player's stored language
      * wins, then the validated language cookie, then the world default. The
      * only way to change the language is setLanguage().
-     *
-     * @return mixed
      */
     public function getLanguage()
     {
@@ -783,9 +731,6 @@ class Session
         return Config::getProperty("settings", "selectedLang");
     }
 
-    /**
-     * @param mixed $Lang
-     */
     public function setLanguage($Lang): bool
     {
         if (!$this->isInstalledLanguage($Lang)) {
@@ -833,25 +778,16 @@ class Session
         return $this->getPlayerId() <= 2 || AdminAccounts::isAdmin($this->getPlayerId()) || $this->get("email_verified") == 1;
     }
 
-    /**
-     * @param mixed $value
-     */
     public function setQuestWorld($value): void
     {
         $this->data['qst_world'] = $value;
     }
 
-    /**
-     * @return mixed
-     */
     public function getQuestEconomy()
     {
         return $this->data['qst_economy'];
     }
 
-    /**
-     * @param mixed $value
-     */
     public function setQuestEconomy($value): void
     {
         $this->data['qst_economy'] = $value;
@@ -879,15 +815,6 @@ class Session
         return $result;
     }
 
-    /**
-     * @param mixed $raid
-     * @param mixed $sendReinforcement
-     * @param mixed $sendResources
-     * @param mixed $buyOrSpendGold
-     * @param mixed $sendORAnsserMessages
-     * @param mixed $removeMessagesORReports
-     * @param mixed $contributeAlliance
-     */
     public function getSitterMask($raid, $sendReinforcement, $sendResources, $buyOrSpendGold, $sendORAnsserMessages, $removeMessagesORReports, $contributeAlliance): int
     {
         $mask = 0;
@@ -915,46 +842,27 @@ class Session
         return $mask;
     }
 
-    /**
-     * @param mixed $num
-     * @return mixed
-     */
     public function getSittersId($num)
     {
         return $this->data['sit' . $num . "Uid"];
     }
 
-    /**
-     * @param mixed $num
-     * @param mixed $value
-     */
     public function setSittersId($num, $value): void
     {
         $this->data['sit' . $num . "Uid"] = $value;
     }
 
-    /**
-     * @param mixed $num
-     * @return mixed
-     */
     public function getSittersPermissions($num)
     {
         return $this->data['sit' . $num . "Permissions"];
     }
 
-    /**
-     * @param mixed $num
-     * @param mixed $value
-     */
     public function setSittersPermissions($num, $value): void
     {
         $this->data['sit' . $num . "Permissions"] = $value;
     }
 
 
-    /**
-     * @return mixed
-     */
     public function getSecureSessionKey()
     {
         if (!isset($this->data['session_key'])) {
@@ -969,9 +877,6 @@ class Session
         return floor($this->get("bought_gold"));
     }
 
-    /**
-     * @return mixed
-     */
     public function getBoughtGold()
     {
         return $this->get("bought_gold");
@@ -982,9 +887,6 @@ class Session
         return $this->data['ok'] == 1;
     }
 
-    /**
-     * @return mixed
-     */
     public function getAjaxToken()
     {
         $token = $this->isValid() ? $this->data['ajax_token'] : (isset($_SESSION[$this->fixSessionPrefix('ajaxToken')]) ? $_SESSION[$this->fixSessionPrefix('ajaxToken')] : null);
@@ -994,9 +896,6 @@ class Session
         return $token;
     }
 
-    /**
-     * @return mixed
-     */
     public function getPlayerUUID()
     {
         if ($this->isValid()) {
@@ -1005,9 +904,6 @@ class Session
         return null;
     }
 
-    /**
-     * @return mixed
-     */
     public function changeAjaxToken()
     {
         $_SESSION[$this->fixSessionPrefix('ajaxToken')] = bin2hex(random_bytes(32));
@@ -1031,17 +927,11 @@ class Session
         return (int)$this->get("alliance_contributions");
     }
 
-    /**
-     * @param mixed $alliance_contributions
-     */
     public function increaseAllianceContribution($alliance_contributions): void
     {
         $this->data['alliance_contributions'] += $alliance_contributions;
     }
 
-    /**
-     * @param mixed $aid
-     */
     public function setAllianceId($aid): void
     {
         $this->data['aid'] = $aid;
@@ -1054,33 +944,21 @@ class Session
         return $this->get("goldclub") == 1;
     }
 
-    /**
-     * @param mixed $value
-     */
     public function setGoldClub($value): void
     {
         $this->data['goldclub'] = $value;
     }
 
-    /**
-     * @return mixed
-     */
     public function evasionStatus()
     {
         return $this->get("escape");
     }
 
-    /**
-     * @return mixed
-     */
     public function getMapSettings()
     {
         return $this->get("mapMarkSettings");
     }
 
-    /**
-     * @param mixed $state
-     */
     public function setEvasionStatus($state): void
     {
         if ($this->data['escape'] <> $state) {
@@ -1089,83 +967,51 @@ class Session
         }
     }
 
-    /**
-     * @param mixed $resourceId
-     */
     public function hasProductionBoost($resourceId): bool
     {
         return $this->get("b" . $resourceId) >= time();
     }
 
-    /**
-     * @param mixed $resourceId
-     * @return mixed
-     */
     public function productionBoostTill($resourceId)
     {
         return $this->get("b" . $resourceId) < time() ? 0 : $this->get("b" . $resourceId);
     }
 
-    /**
-     * @param mixed $resourceId
-     * @param mixed $till
-     */
     public function setProductionBoostTill($resourceId, $till): void
     {
         $this->data['b' . $resourceId] = $till;
     }
 
-    /**
-     * @return (array<mixed>|float|int)
-     */
     public function getAvailableGold()
     { //means Gold - MasterBuilder Gold
         return $this->data['gift_gold'] + $this->data['bought_gold'];
     }
 
-    /**
-     * @return mixed
-     */
     public function getName()
     {
         return $this->get("name");
     }
 
-    /**
-     * @return mixed
-     */
     public function getEmail()
     {
         return $this->data['email'];
     }
 
-    /**
-     * @param mixed $email
-     */
     public function setEmail($email): void
     {
         $this->data['email'] = $email;
     }
 
-    /**
-     * @param mixed $name
-     */
     public function setName($name): void
     {
         $this->data['name'] = $name;
     }
 
-    /**
-     * @return mixed
-     */
     public function getTotalNameChanges()
     {
         return $this->data['total_name_changes'];
     }
 
-    /**
-     * @param mixed $value
-     */
     public function setTotalNameChanges($value): void
     {
         $this->data['total_name_changes'] = $value;
@@ -1186,65 +1032,41 @@ class Session
         return $this->getDisplay()[0] == 0;
     }
 
-    /**
-     * @return mixed
-     */
     public function getWeekAttackPoints()
     {
         return $this->get("week_attack_points");
     }
 
-    /**
-     * @return mixed
-     */
     public function getWeekDefensePoints()
     {
         return $this->get("week_defense_points");
     }
 
-    /**
-     * @return mixed
-     */
     public function getWeekRobbersPoints()
     {
         return $this->get("week_robber_points");
     }
 
-    /**
-     * @return mixed
-     */
     public function getOldRank()
     {
         return $this->data['oldRank'];
     }
 
-    /**
-     * @return mixed
-     */
     public function getSelectedVillageID()
     {
         return $this->data['kid'];
     }
 
-    /**
-     * @return (array<mixed>|float|int)
-     */
     public function getGold()
     {
         return $this->data['gift_gold'] + $this->data['bought_gold'];
     }
 
-    /**
-     * @return mixed
-     */
     public function getSilver()
     {
         return $this->data['silver'];
     }
 
-    /**
-     * @param mixed $value
-     */
     public function setSilver($value): void
     {
         $m = new AuctionModel();
@@ -1262,25 +1084,16 @@ class Session
         return $silver;
     }
 
-    /**
-     * @return mixed
-     */
     public function getNote()
     {
         return $this->data['note'];
     }
 
-    /**
-     * @return mixed
-     */
     public function getUsedVacationDays()
     {
         return $this->data['vacationUsedDays'];
     }
 
-    /**
-     * @return mixed
-     */
     public function getVacationTil()
     {
         return $this->data['vacationActiveTil'];
@@ -1298,25 +1111,16 @@ class Session
         return $this->data['vacationActiveTil'] >= time();
     }
 
-    /**
-     * @param mixed $time
-     */
     public function setVacationTill($time): void
     {
         $this->data['vacationActiveTil'] = $time;
     }
 
-    /**
-     * @param mixed $days
-     */
     public function setVacationUsedDays($days): void
     {
         $this->data['vacationUsedDays'] += $days;
     }
 
-    /**
-     * @return mixed
-     */
     public function getRace()
     {
         return $this->get("race");
@@ -1353,41 +1157,26 @@ class Session
         $this->data[$name] = $value;
     }
 
-    /**
-     * @return mixed
-     */
     public function getSitterEmail()
     {
         return DB::getInstance()->fetchScalar("SELECT email FROM users WHERE id={$this->data['sitterUid']}");
     }
 
-    /**
-     * @return mixed
-     */
     public function getSitterUID()
     {
         return $this->data['sitterUid'];
     }
 
-    /**
-     * @param mixed $timezone
-     */
     public function setTimezone($timezone): void
     {
         $this->data['timezone'] = $timezone;
     }
 
-    /**
-     * @return mixed
-     */
     public function getAllianceSettings()
     {
         return $this->data['allianceSettings'];
     }
 
-    /**
-     * @return mixed
-     */
     public function getReportFilters()
     {
         if ($cache = Caching::getInstance()->get("reportFilters:" . self::reportFiltersCacheKey())) {
@@ -1408,9 +1197,6 @@ class Session
         return Session::getInstance()->getPlayerId() . ':' . self::reportFiltersKey();
     }
 
-    /**
-     * @return mixed
-     */
     private static function reportFiltersKey()
     {
         $key = WebService::fixSessionPrefix("reportFilters");
@@ -1445,7 +1231,6 @@ class Session
     /**
      * @param string $name
      * @param int|null $default
-     * @return mixed
      */
     public static function getCookie($name, $default = null)
     {
@@ -1456,9 +1241,6 @@ class Session
         return $default;
     }
 
-    /**
-     * @param mixed $reportFilters
-     */
     public function setReportFilters($reportFilters): void
     {
         $_COOKIE['reportFiltersHex'] = $reportFilters;
@@ -1469,33 +1251,21 @@ class Session
         );
     }
 
-    /**
-     * @param mixed $timezone
-     */
     public function setDisplay($timezone): void
     {
         $this->data['display'] = $timezone;
     }
 
-    /**
-     * @return mixed
-     */
     public function getAutoComplete()
     {
         return $this->data['autoComplete'];
     }
 
-    /**
-     * @param mixed $timezone
-     */
     public function setAutoComplete($timezone): void
     {
         $this->data['autoComplete'] = $timezone;
     }
 
-    /**
-     * @param mixed $settings
-     */
     public function setAllianceSettings($settings): void
     {
         $this->data['allianceSettings'] = $settings;
@@ -1506,17 +1276,11 @@ class Session
         return $this->data['allianceNotificationEnabled'] == 1;
     }
 
-    /**
-     * @param mixed $settings
-     */
     public function setAllianceNotification($settings): void
     {
         $this->data['allianceNotificationEnabled'] = $settings;
     }
 
-    /**
-     * @return mixed
-     */
     public function getSuccessAdventuresCount()
     {
         return $this->data['success_adventures_count'];
@@ -1532,42 +1296,26 @@ class Session
         return $this->get("protection") >= time();
     }
 
-    /**
-     * @return mixed
-     */
     public function protectionTill()
     {
         return $this->get("protection");
     }
 
-    /**
-     * @param mixed $protection
-     */
     public function setProtection($protection): void
     {
         $this->data['protection'] = $protection;
     }
 
-    /**
-     * @param mixed $till
-     */
     public function setPlusTill($till): void
     {
         $this->data['plus'] = $till;
     }
 
-    /**
-     * @return mixed
-     */
     public function plusTill()
     {
         return $this->get("plus") < time() ? 0 : $this->get("plus");
     }
 
-    /**
-     * @param mixed $name
-     * @param mixed $value
-     */
     public function setFavoriteTab($name, $value): void
     {
         $this->data['favorTabs'][$name] = $value;
@@ -1581,25 +1329,16 @@ class Session
         $this->db->run("UPDATE users SET favorTabs=? WHERE id=?", [$favorTabs, $this->getPlayerId()]);
     }
 
-    /**
-     * @return mixed
-     */
     public function getRallyPointRecordsPerPage()
     {
         return $this->getDisplay()[2];
     }
 
-    /**
-     * @return mixed
-     */
     public function getMarketplaceOffersPerPage()
     {
         return $this->getDisplay()[9];
     }
 
-    /**
-     * @return mixed
-     */
     public function getReportsRecordsPerPage()
     {
         return $this->getDisplay()[1];
@@ -1619,17 +1358,11 @@ class Session
         }
     }
 
-    /**
-     * @return mixed
-     */
     public function getTimezone()
     {
         return $this->data['timezone'];
     }
 
-    /**
-     * @return mixed
-     */
     public function getKid()
     {
         if (getDisplay("allowMultiVillageOnDifferentSessions") && isset($_SESSION[$this->fixSessionPrefix("kid")])) {
@@ -1638,10 +1371,6 @@ class Session
         return $this->data['kid'];
     }
 
-    /**
-     * @param mixed $name
-     * @return mixed
-     */
     public function getFavoriteTab($name)
     {
         if (!isset($this->data['favorTabs'][$name])) {
@@ -1656,8 +1385,6 @@ class Session
     /**
      * Favourite tab the player explicitly picked, or null while nothing is
      * stored (a fresh account has no favourite, so no tab is marked).
-     *
-     * @param mixed $name
      */
     public function getStoredFavoriteTab($name): ?int
     {
@@ -1685,9 +1412,6 @@ class Session
         return SessionVar::getVariable("reCaptchaValidation", true, 20 * Time::MINUTE) == false;
     }
 
-    /**
-     * @param mixed $status
-     */
     public function setValidationStatus($status): void
     {
         SessionVar::setVariable('reCaptchaValidation', $status);

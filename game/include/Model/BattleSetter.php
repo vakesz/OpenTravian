@@ -246,8 +246,6 @@ class BattleSetter
 
     /**
      * $arr[$name] clamped to $low..$high; $low when the key is missing or not numeric.
-     *
-     * @param array<int|string, mixed> $arr
      */
     public function int_check_limit(array $arr, int|string $name, int $low, int|float $high): int|float
     {
@@ -390,7 +388,6 @@ class BattleSetter
             return 1;
         }
         if (getGame('checkLastReturnForEvasion')) {
-            //check for last troop return.
             $return = (int) $info['lastReturn'] !== 0 && abs(($end_time / Time::SECOND_MS) - (int) $info['lastReturn']) <= 10;
         }
         if (!$info['capital']) {
@@ -429,7 +426,6 @@ class BattleSetter
             DB::getInstance()->query('UPDATE units SET ' . implode(',', $modify) . " WHERE kid={$kid}");
         }
 
-        //no report!
         return 0;
     }
 

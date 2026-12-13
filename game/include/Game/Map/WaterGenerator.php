@@ -9,21 +9,13 @@ use Game\Formulas;
 
 /**
  * Generates deep water on a wrapping square map and finds the shore tiles beside it: a few solid seas, some rivers
- * and large lakes (the small decorative lakes of the map art are not deep water).
+ * and large lakes (the small decorative lakes of the map art are not deep water). The caller decides which tiles
+ * may become water through $eligible; the generator never touches a tile the caller has not released.
  *
- * Used by the world installer (over its in-memory map, before landscape and oases are placed so they flow around
- * the water) and by tools/regenerate-waters.php (over an installed world), so both produce the same kind of map. The
- * caller decides which tiles may become water through $eligible; the generator never asks for anything else, so it
- * can never touch a tile the caller has not released.
- *
- * Size: the water covers 6 to 8 percent of the map. On the 201x201 map (MAP_SIZE 100) that is 3 to 5 seas of 300 to
- * 900 tiles, 2 to 3 rivers 2 to 4 tiles wide and a few large lakes; smaller or larger maps scale the areas with the
- * map. No Travian article gives a size (they only say seas, major rivers and some large lakes are deep water and
- * small random lakes are not), so the shares are a local choice, large enough to hold a Harbor fleet.
- *
- * Shore rule: a settleable land tile is an abandoned shore when any of its eight neighbours is deep water (Knowledge
- * Base articles 24 and 198: "directly next to a deep water tile"). Water bodies smaller than minBody() tiles are
- * dropped.
+ * Size: 6 to 8 percent of the map (on the 201x201 reference map, 40401 tiles: 3 to 5 seas of 300 to 900 tiles,
+ * 2 to 3 rivers 2 to 4 tiles wide and a few large lakes). Shore rule: a settleable land tile is an abandoned shore
+ * when any of its eight neighbours is deep water (Knowledge Base articles 24 and 198: "directly next to a deep
+ * water tile"). Water bodies smaller than minBody() tiles are dropped.
  */
 final class WaterGenerator
 {
@@ -262,8 +254,6 @@ final class WaterGenerator
 
     /**
      * Three to five solid seas whose areas share the budget, each between SEA_MIN and SEA_MAX (scaled).
-     *
-     * @param array<mixed> $water
      */
     private function addSeas(array &$water, float $budget, float $scale): void
     {
@@ -278,8 +268,6 @@ final class WaterGenerator
 
     /**
      * Two to three rivers, two to four tiles wide, that share the budget.
-     *
-     * @param array<mixed> $water
      */
     private function addRivers(array &$water, float $budget, float $scale): void
     {
@@ -309,8 +297,6 @@ final class WaterGenerator
     /**
      * Large lakes of 80 to 150 tiles (scaled), at least two and as many more as it takes to reach the target: deep
      * water, unlike the decorative lakes of the map art.
-     *
-     * @param array<mixed> $water
      */
     private function addLakes(array &$water, float $target, float $scale): void
     {
@@ -324,7 +310,6 @@ final class WaterGenerator
      * the protected areas cut it short. $wobble scales the shore's irregularity. With $rim the blob must contain that
      * tile and is centred near it.
      *
-     * @param array<mixed> $water
      * @param array{0: int, 1: int}|null $rim
      */
     private function addBlob(array &$water, float $area, float $wobble, bool $mustFill, ?array $rim = null): void
@@ -374,9 +359,6 @@ final class WaterGenerator
         }
     }
 
-    /**
-     * @param array<mixed> $water
-     */
     private function add(array &$water, int $x, int $y): void
     {
         $x = $this->wrap($x);
@@ -387,7 +369,6 @@ final class WaterGenerator
     }
 
     /**
-     * @param array<mixed> $water
      * @return array<string, list<mixed>>
      */
     private function dropSmallBodies(array $water): array

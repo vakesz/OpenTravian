@@ -13,7 +13,6 @@ use Model\WonderOfTheWorldModel;
 class MapBlockCtrl extends AnyCtrl
 {
     private const SPRITE_CACHE_REVISION = 4;
-    /** @var mixed */
     private $imgResource;
     /** @var int|null */
     private $tileSize;
@@ -69,10 +68,6 @@ class MapBlockCtrl extends AnyCtrl
         $this->finalizeOutput($filename);
     }
 
-    /**
-     * @param mixed $kid
-     * @param mixed $resultRows
-     */
     private function setWald($kid, $resultRows): void
     {
         if (1 == $resultRows[$kid]['landscape'] || in_array($resultRows[$kid]['oasistype'], OasisType::WOOD)) {
@@ -108,9 +103,6 @@ class MapBlockCtrl extends AnyCtrl
 
     /**
      * Deep water tiles pick their art by which of the four neighbours are deep water too (sea-<n|w|s|e>.png).
-     *
-     * @param mixed $kid
-     * @param mixed $resultRows
      */
     private function setSea($kid, $resultRows): void
     {
@@ -132,7 +124,6 @@ class MapBlockCtrl extends AnyCtrl
     /**
      * @param (float|int) $x
      * @param (float|int) $y
-     * @param mixed $resultRows
      */
     private function isSeaInCoordinates($x, $y, $resultRows): bool
     {
@@ -145,8 +136,6 @@ class MapBlockCtrl extends AnyCtrl
     }
 
     /**
-     * @param mixed $kid
-     * @param mixed $resultRows
      * @param bool $isWinter
      */
     private function setDark($kid, $resultRows, $isWinter): void
@@ -183,12 +172,6 @@ class MapBlockCtrl extends AnyCtrl
         imagecopy($this->getImgResource(), imagecreatefrompng($img), $resultRows[$kid]['dst_x'] * $this->getTileSize(), $resultRows[$kid]['dst_y'] * $this->getTileSize(), 0, 0, $this->getTileSize(), $this->getTileSize());
     }
 
-    /**
-     * @param mixed $x
-     * @param mixed $y
-     * @param mixed $resultRows
-     * @return mixed
-     */
     private function checkDarkSides($x, $y, $resultRows)
     {
         $kid = Formulas::xy2kid($x, $y);
@@ -198,11 +181,6 @@ class MapBlockCtrl extends AnyCtrl
         return Formulas::isGrayArea($kid);
     }
 
-    /**
-     * @param mixed $x
-     * @param mixed $y
-     * @param mixed $resultRows
-     */
     private function isWaldInCoordinates($x, $y, $resultRows): bool
     {
         $kid = Formulas::xy2kid($x, $y);
@@ -214,13 +192,6 @@ class MapBlockCtrl extends AnyCtrl
         return 1 == $map['landscape'] || in_array($map['oasistype'], OasisType::WOOD);
     }
 
-    /**
-     * @param mixed $oasisType
-     * @param mixed $occupied
-     * @param mixed $zoomLevel
-     * @param mixed $dst_x
-     * @param mixed $dst_y
-     */
     private function setOasis($oasisType, $occupied, $zoomLevel, $dst_x, $dst_y): void
     {
         if (0 == $oasisType || $zoomLevel == 3) return;
@@ -228,13 +199,6 @@ class MapBlockCtrl extends AnyCtrl
         imagecopy($this->getImgResource(), imagecreatefrompng("img/map/oasis/{$this->getTileSize()}x{$this->getTileSize()}/oasis-type{$oasisType}-{$occupied}.png"), $dst_x * $this->getTileSize(), $dst_y * $this->getTileSize(), 0, 0, $this->getTileSize(), $this->getTileSize());
     }
 
-    /**
-     * @param mixed $kid
-     * @param mixed $fieldType
-     * @param mixed $occupied
-     * @param mixed $dst_x
-     * @param mixed $dst_y
-     */
     private function setVillages($kid, $fieldType, $occupied, $dst_x, $dst_y): void
     {
         if (0 == $fieldType || 0 == $occupied) return;
@@ -281,9 +245,6 @@ class MapBlockCtrl extends AnyCtrl
         imagecopy($this->getImgResource(), $sprite, $dst_x * $this->getTileSize(), $dst_y * $this->getTileSize(), 0, 0, $this->getTileSize(), $this->getTileSize());
     }
 
-    /**
-     * @param mixed $row
-     */
     private function setLayouts(&$row): void
     {
         $row['map'] = $this->explodeParams($row['map']);
@@ -296,9 +257,6 @@ class MapBlockCtrl extends AnyCtrl
     }
 
     /**
-     * @param mixed $isDark
-     * @param mixed $dst_x
-     * @param mixed $dst_y
      * @param bool $isWinter
      */
     private function setBackground($isDark, $dst_x, $dst_y, $isWinter): void
@@ -312,10 +270,6 @@ class MapBlockCtrl extends AnyCtrl
     }
 
     /**
-     * @param mixed $isDark
-     * @param mixed $fieldType
-     * @param mixed $dst_x
-     * @param mixed $dst_y
      * @param bool $isWinter
      */
     private function setGrassland($isDark, $fieldType, $dst_x, $dst_y, $isWinter): void
@@ -329,18 +283,12 @@ class MapBlockCtrl extends AnyCtrl
         imagecopy($this->getImgResource(), imagecreatefrompng($img), $dst_x * $this->getTileSize(), $dst_y * $this->getTileSize(), 0, 0, $this->getTileSize(), $this->getTileSize());
     }
 
-    /**
-     * @return mixed
-     */
     private function getTileSize()
     {
         return $this->tileSize;
     }
 
     /**
-     * @param mixed $map
-     * @param mixed $dst_x
-     * @param mixed $dst_y
      * @return bool|int
      */
     private function setLayer($map, $dst_x, $dst_y)
@@ -372,9 +320,6 @@ class MapBlockCtrl extends AnyCtrl
         return true;
     }
 
-    /**
-     * @param mixed $filename
-     */
     private function finalizeOutput($filename): void
     {
         ob_start();
@@ -392,13 +337,6 @@ class MapBlockCtrl extends AnyCtrl
 
     }
 
-    /**
-     * @param mixed $tx0
-     * @param mixed $ty1
-     * @param mixed $zoomLevel
-     * @param mixed $block
-     * @return list<array<mixed>>
-     */
     private function getData($tx0, $ty1, $zoomLevel, $block)
     {
         $count = $zoomLevel == 1 ? 100 : ($zoomLevel == 2 ? 400 : 10000);
@@ -443,10 +381,6 @@ class MapBlockCtrl extends AnyCtrl
         return [$kidBatchArray, $kidBatchAdd, $resultRows];
     }
 
-    /**
-     * @param mixed $block
-     * @param mixed $kidBatchAdd
-     */
     private function finalizeNewBlocks($block, $kidBatchAdd): void
     {
         if ($block[2]) {//is new
@@ -455,11 +389,6 @@ class MapBlockCtrl extends AnyCtrl
     }
 
     /**
-     * @param mixed $tx0
-     * @param mixed $ty0
-     * @param mixed $tx1
-     * @param mixed $ty1
-     * @param mixed $zoomLevel
      * @return list<bool|list<bool|int|string>|string>
      */
     private function checkForCache($tx0, $ty0, $tx1, $ty1, $zoomLevel)
@@ -479,10 +408,6 @@ class MapBlockCtrl extends AnyCtrl
         return [$block, $filename];
     }
 
-    /**
-     * @param mixed $x0
-     * @param mixed $x1
-     */
     /** Like the reference: a block that is not 10x10, 20x20 or 100x100 tiles is a 404 without a body. */
     public static function notFound(): never
     {
@@ -503,12 +428,6 @@ class MapBlockCtrl extends AnyCtrl
         return $_c;
     }
 
-    /**
-     * @param mixed $tx0
-     * @param mixed $ty0
-     * @param mixed $tx1
-     * @param mixed $ty1
-     */
     private function getZoomLevel($tx0, $ty0, $tx1, $ty1): int
     {
         $count = self::blockCount($tx0, $tx1) * self::blockCount($ty0, $ty1);
@@ -526,9 +445,6 @@ class MapBlockCtrl extends AnyCtrl
         return -1;
     }
 
-    /**
-     * @return mixed
-     */
     private function getImgResource()
     {
         // GD returns a GdImage object on PHP 8 (rather than the resource it
@@ -540,37 +456,24 @@ class MapBlockCtrl extends AnyCtrl
         return $this->imgResource;
     }
 
-    /**
-     * @return mixed
-     */
     private function getSnowColorResource()
     {
         if (!($this->snowColor)) {
             $this->snowColor = imagecreate($this->getTileSize(), $this->getTileSize());
-            //205 | 222 |  232
             imagefill($this->snowColor, 0, 0, imagecolorallocate($this->snowColor, 241, 246, 255));
         }
         return $this->snowColor;
     }
-    /**
-     * @param mixed $isWinter
-     * @return mixed
-     */
     private function getNormalColorResource($isWinter)
     {
         if($isWinter) return $this->getSnowColorResource();
         if (!($this->normalColor)) {
             $this->normalColor = imagecreate($this->getTileSize(), $this->getTileSize());
             imagefill($this->normalColor, 0, 0, imagecolorallocate($this->normalColor, 185, 213, 128));
-            // Old color
-            //imagefill($this->normalColor, 0, 0, imagecolorallocate($this->normalColor, 195, 237, 174));
         }
         return $this->normalColor;
     }
 
-    /**
-     * @return mixed
-     */
     private function getDarkColorResource()
     {
         if ($this->darkColor === null) {
@@ -581,12 +484,10 @@ class MapBlockCtrl extends AnyCtrl
     }
 
     /**
-     * @param mixed $data
      * @return array<string, array<string, string>>
      */
     private function explodeParams($data)
     {
-        //||=||
         list($parent, $child) = explode("=", $data);
         $parent = explode('|', $parent);
         $child = explode('|', $child);

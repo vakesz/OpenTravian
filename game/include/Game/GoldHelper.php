@@ -42,10 +42,6 @@ class GoldHelper
         return true;
     }
 
-    /**
-     * @param mixed $uid
-     * @param mixed $num
-     */
     public static function decreaseGold($uid, $num, bool $transactionAlreadyOpen = false): bool
     {
         $uid = (int)$uid;
@@ -177,9 +173,9 @@ class GoldHelper
     /**
      * Debits and activates a player-purchased premium feature atomically.
      *
-     * The previous two-step flow committed the Gold debit before writing the
-     * feature expiry.  A failed write (or a concurrent renewal) could then
-     * charge the player without granting the purchased time.
+     * The Gold debit and the feature expiry commit in one transaction, so a
+     * failed write (or a concurrent renewal) cannot charge the player
+     * without granting the purchased time.
      *
      * @return array{showTo: int, becameActive: bool}|false
      */
@@ -443,9 +439,6 @@ class GoldHelper
     }
 
     /**
-     * @return mixed
-     */
-    /**
      * @param bool $dialog true in the information dialog: the button calls Travian.Game.PremiumFeature.GoldClub() like
      *                     the reference, which starts the same way of payment the payment wizard button starts
      */
@@ -513,8 +506,7 @@ class GoldHelper
      * @param bool $infoBox
      * @param bool $paymentWizard
      * @param bool $dialog true in the information dialog: the button calls Travian.Game.PremiumFeature.PlusAccount()
-     *                     like the reference, which starts the same way of payment as the other Plus buttons
-     * @return mixed
+     * like the reference, which starts the same way of payment as the other Plus buttons
      */
     public function getPlusButton($infoBox = false, $paymentWizard = false, $dialog = false)
     {
@@ -580,9 +572,6 @@ class GoldHelper
         return getButton($attributes, ["data" => $data], $label);
     }
 
-    /**
-     * @return mixed
-     */
     public function renderBuyGoldButton()
     {
         $session = Session::getInstance();
@@ -622,9 +611,6 @@ class GoldHelper
         );
     }
 
-    /**
-     * @param mixed $time
-     */
     public function getTime($time): string
     {
         if ($time >= Time::DAY) {
@@ -633,9 +619,6 @@ class GoldHelper
         return '<span class="bold">' . round($time / Time::HOUR, 1) . '</span> ' . T("PaymentWizard", "hour");
     }
 
-    /**
-     * @param mixed $time
-     */
     /**
      * The duration of a bonus as the shop prints it, in whole hours ("72 hours" at x2), with the
      * number isolated. A bonus lasts at least a day, so this is never a single hour.
@@ -652,11 +635,7 @@ class GoldHelper
     }
 
     /**
-     * @param mixed $featureKey
-     * @param mixed $coins
-     * @param mixed $wwInAvailable
      * @param bool $disabled
-     * @return mixed
      */
     public function renderBuyButton($featureKey, $coins, $wwInAvailable, $disabled = false)
     {
@@ -784,7 +763,6 @@ class GoldHelper
                 $text
             );
         }
-        //supress ww here.
         $data = [
             'wayOfPayment' => [
                 "featureKey" => $featureKey,
@@ -815,11 +793,9 @@ class GoldHelper
     }
 
     /**
-     * @param mixed $resourcesId
      * @param bool $infoBox
      * @param bool $paymentWizard
      * @param bool $production
-     * @return mixed
      */
     public function getProductionBoostButton($resourcesId, $infoBox = false, $paymentWizard = false, $production = false)
     {
@@ -862,7 +838,6 @@ class GoldHelper
                 T("inGame", "productionBoost." . ($hasBoost ? 'extend' : 'activate'))
             );
         }
-        //supress ww here.
         $data = [];
         if ($infoBox) {
             $data['wayOfPayment'] = [
@@ -930,9 +905,6 @@ class GoldHelper
         );
     }
 
-    /**
-     * @return mixed
-     */
     public function getCompleteDemolishButton()
     {
         if (Village::getInstance()->isWW() && !getGame("allowDemolishNowInWW")) {
@@ -977,11 +949,7 @@ class GoldHelper
     }
 
     /**
-     * @param mixed $fieldId
-     * @param mixed $item_id
-     * @param (array<mixed>|float|int) $lvl
      * @param string $link
-     * @return mixed
      */
     public function getMasterBuilderButton($fieldId, $item_id, $lvl, $link)
     {
@@ -1179,10 +1147,6 @@ class GoldHelper
             . '<i class="goldIcon"></i><span class="goldValue">' . $gold . '</span></button>';
     }
 
-    /**
-     * @param mixed $cost
-     * @return mixed
-     */
     public function getExchangeResourcesButtonByCost($cost)
     {
         $village = Village::getInstance();
@@ -1215,7 +1179,6 @@ class GoldHelper
     /**
      * @param array<string, (float|int)>|array<string, mixed> $defaultValues
      * @param bool $disabled
-     * @return mixed
      */
     private function getExchangeResourcesButton(array $defaultValues, $disabled = false)
     {
@@ -1246,9 +1209,6 @@ class GoldHelper
         ], T("GoldHelper", "exchangeResources.exchangeResources"));
     }
 
-    /**
-     * @return mixed
-     */
     private function ExchangeResourcesError()
     {
         $village = Village::getInstance();
@@ -1314,9 +1274,7 @@ class GoldHelper
     }
 
     /**
-     * @param mixed $nr
      * @param bool $great
-     * @return mixed
      */
     public function getExchangeResourcesButtonByNr($nr, $great)
     {

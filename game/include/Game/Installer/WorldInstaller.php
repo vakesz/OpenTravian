@@ -27,10 +27,6 @@ use Throwable;
  */
 final class WorldInstaller
 {
-    /**
-     * @param mixed $path
-     * @param mixed $contents
-     */
     private static function writeFile($path, $contents): void
     {
         $directory = dirname($path);
@@ -51,7 +47,6 @@ final class WorldInstaller
 
     /**
      * @param \mysqli $connection
-     * @param mixed $databaseName
      */
     private static function databaseHasTables($connection, $databaseName): bool
     {
@@ -70,12 +65,6 @@ final class WorldInstaller
     /**
      * Returns only configured databases that currently contain tables. This probe
      * is read-only, so the setup form can ask for an explicit destructive choice.
-     *
-     * @param mixed $host
-     * @param mixed $username
-     * @param mixed $password
-     * @param array<mixed> $databaseNames
-     * @return list<mixed>
      */
     public static function nonEmptyDatabases($host, $username, $password, array $databaseNames)
     {
@@ -101,11 +90,6 @@ final class WorldInstaller
      * The caller has already shown a confirmation page tied to the setup session.
      * Dropping a schema is more reliable than trying to infer and drop every table
      * type, and self::importDatabase() recreates it immediately afterwards.
-     *
-     * @param mixed $host
-     * @param mixed $username
-     * @param mixed $password
-     * @param list<mixed> $databaseNames
      */
     private static function clearDatabases($host, $username, $password, array $databaseNames): void
     {
@@ -131,9 +115,6 @@ final class WorldInstaller
      * user. Remove only the known account created by this wizard, and only after
      * the administrator explicitly confirms the database reset.
      *
-     * @param mixed $host
-     * @param mixed $username
-     * @param mixed $password
      * @param string $appUser
      */
     private static function clearApplicationUser($host, $username, $password, $appUser): void
@@ -152,13 +133,6 @@ final class WorldInstaller
         $server->close();
     }
 
-    /**
-     * @param mixed $host
-     * @param mixed $username
-     * @param mixed $password
-     * @param mixed $databaseName
-     * @param mixed $sqlPath
-     */
     private static function importSql($host, $username, $password, $databaseName, $sqlPath): void
     {
         $connection = new mysqli($host, $username, $password, $databaseName);
@@ -195,7 +169,6 @@ final class WorldInstaller
         }
         $connection = null;
         require CONNECTION_FILE;
-        /** @var mixed $connection */
         if (!is_array($connection) || empty($connection['database']['hostname']) ||
             strpos($connection['database']['hostname'], '[') !== false) {
             return false;
@@ -217,12 +190,7 @@ final class WorldInstaller
     }
 
     /**
-     * @param mixed $host
-     * @param mixed $username
-     * @param mixed $password
-     * @param mixed $databaseName
      * @param string $schemaPath
-     * @param array<mixed> $touchedDatabases
      */
     private static function importDatabase($host, $username, $password, $databaseName, $schemaPath, array &$touchedDatabases): void
     {
@@ -261,11 +229,7 @@ final class WorldInstaller
      * Creates the dedicated application user with rights on the two game databases only.
      * Returns the generated password.
      *
-     * @param mixed $host
-     * @param mixed $adminUser
-     * @param mixed $adminPassword
      * @param string $appUser
-     * @param list<mixed> $databases
      */
     private static function createAppUser($host, $adminUser, $adminPassword, $appUser, array $databases): string
     {
@@ -308,11 +272,6 @@ final class WorldInstaller
      * run created, empties pre-existing empty ones and drops the app user it created.
      * Never touches anything the run did not create.
      *
-     * @param mixed $host
-     * @param mixed $adminUser
-     * @param mixed $adminPassword
-     * @param list<mixed> $files
-     * @param array<mixed> $touchedDatabases
      * @param string|null $appUser
      */
     private static function rollback($host, $adminUser, $adminPassword, array $files, array $touchedDatabases, $appUser): void
@@ -347,9 +306,6 @@ final class WorldInstaller
         $server->close();
     }
 
-    /**
-     * @param array<mixed> $values
-     */
     private static function runWorldInstaller($values): void
     {
         $startTime = time();
@@ -432,9 +388,6 @@ final class WorldInstaller
         return getenv('TRAVIAN_ROOT') ?: dirname(__DIR__, 4);
     }
 
-    /**
-     * @param array<mixed> $values
-     */
     public static function buildGlobalConfig($values): string
     {
         $config = [
@@ -470,9 +423,6 @@ final class WorldInstaller
         return "<?php\n\$globalConfig = " . var_export($config, true) . ";\n";
     }
 
-    /**
-     * @param array<mixed> $values
-     */
     public static function buildConnection($values): string
     {
         $profile = InstallInput::effectiveProfile($values);
@@ -596,8 +546,6 @@ final class WorldInstaller
 
     /**
      * Records the world in the account database's gameServers table.
-     *
-     * @param array<mixed> $values
      */
     private static function registerWorld(array $values): void
     {

@@ -1,10 +1,4 @@
 <?php
-/**
- * Created by PhpStorm.
- * User: Amirhossein
- * Date: 11/4/2018
- * Time: 11:08
- */
 
 namespace Game;
 
@@ -57,9 +51,6 @@ class ResourcesHelper
     }
 
     /**
-     * @param mixed $uid
-     * @param mixed $kid
-     * @param mixed $upkeep
      * @param int $mode
      */
     public static function modifyUpkeep($uid, $kid, $upkeep, $mode = 0): void
@@ -83,9 +74,6 @@ class ResourcesHelper
     }
 
     /**
-     * @param mixed $uid
-     * @param mixed $kid
-     * @param mixed $isWW
      * @param (float|int)|int $hdp
      * @return (float|int)
      */
@@ -133,7 +121,6 @@ class ResourcesHelper
                     $upkeep += Formulas::uUpkeep(nrToUnitId($i, $un['race']), $hdp) * $un['u' . $i];
                 }
             }
-            //own trapped units
             $trapped = $db->query($q = "SELECT * FROM trapped WHERE kid=$kid");
             while ($un = $trapped->fetch_assoc()) {
                 for ($i = 1; $i <= Unit::LAST; ++$i) {
@@ -201,7 +188,6 @@ class ResourcesHelper
     }
 
     /**
-     * @param mixed $race
      * @param array<int, int> $units
      * @param int $hdp
      * @return (float|int)|int
@@ -224,7 +210,6 @@ class ResourcesHelper
     }
 
     /**
-     * @param mixed $kid
      * @param bool $simple
      * @param bool $accrueAtExistingRate
      */
@@ -401,10 +386,6 @@ class ResourcesHelper
             $resources[3] = -($row['crop'] + $resources[3]) + 1000;
             $absoluteCrop = true;
         }
-//        else if (getGame("starvation") && ($row['crop'] + $resources[3]) <= 0 && $upkeep <= 0) {
-//            $resources[3] = -($row['crop'] + $resources[3]) + 1000;
-//            $crop = 0;
-//        }
 
         // Same relative, guarded credit as the simple mode above. The new production must be stored even when the
         // guard misses (another writer accrued first, at the old rate, up to its own lastmupdate): otherwise the
@@ -434,8 +415,6 @@ class ResourcesHelper
      * This is the safe operation after changing a world-speed profile. Normal
      * gameplay mutations should keep using updateVillageResources($kid, false)
      * so resources are settled at the rate that applied before the mutation.
-     *
-     * @param mixed $kid
      */
     public static function recalculateVillageProduction($kid): void
     {

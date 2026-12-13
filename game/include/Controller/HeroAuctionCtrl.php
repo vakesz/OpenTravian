@@ -32,9 +32,7 @@ use function number_format_x;
 
 class HeroAuctionCtrl extends GameCtrl
 {
-    /** @var mixed */
     private $justContent        = false;
-    /** @var mixed */
     private $spreadRandom       = false;
 
     private bool $canTakePlaceInAuction = false;
@@ -81,7 +79,6 @@ class HeroAuctionCtrl extends GameCtrl
             && in_array($_REQUEST['action'], ['buy', 'sell', 'bids'], true)
             ? $_REQUEST['action']
             : ($favouriteAction ?? 'buy');
-        //adding menus.
         $view = new PHPBatchView("hero/AuctionMenu");
         $view->vars['action'] = $action;
         $view->vars['favouriteAction'] = $favouriteAction;
@@ -444,9 +441,6 @@ class HeroAuctionCtrl extends GameCtrl
             . '</svg>';
     }
 
-    /**
-     * @param array<mixed> $row
-     */
     private function renderAuctionBidForm(
         Session $session,
         array $row,
@@ -499,9 +493,6 @@ class HeroAuctionCtrl extends GameCtrl
         return $activeUid > 0 && $activeUid === $session->getPlayerId() ? 'highlighted' : $default;
     }
 
-    /**
-     * @param array<mixed> $row
-     */
     private function renderAuctionHighestBidderBadge(array $row, Session $session): string
     {
         $bidder = trim((string)($row['active_bidder_name'] ?? ''));
@@ -825,9 +816,6 @@ HTML;
         return $items;
     }
 
-    /**
-     * @param mixed $canTakePlaceInAuction
-     */
     private function processBuy($canTakePlaceInAuction): void
     {
         if ($this->spreadRandom) {
@@ -1384,9 +1372,6 @@ HTML;
         $this->view->vars['content'] .= $view->output() . $this->auctionTimerScript();
     }
 
-    /**
-     * @return mixed
-     */
     public function returnContent()
     {
         return $this->view->vars['content'];
