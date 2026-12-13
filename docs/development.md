@@ -47,7 +47,7 @@ docker compose run --rm --no-deps -T php php tests/runtime/<name>.php
 
 ### Client tests (Playwright, dev only)
 
-`tests/client/*.js` are Node checks; `test-mobile-village-panels.js`, `test-public-a11y.js` (public-page keyboard behaviour, no login) and `test-auction-lists-client.js` (the auction lists update in place; it creates a throwaway player with auction data through `tests/support/village-fixture-session.php auctions`) need a browser. Its pinned Playwright lives in `dev/client-tests/` (`package.json` + `package-lock.json`). `node_modules`, `.env.local` and `.password.local` are gitignored, `dev/` is in `.dockerignore`, and Renovate tracks the npm manifest in the "dev tooling" group. The browser binary is installed per machine, not committed.
+`tests/client/*.js` are Node checks; `test-mobile-village-panels.js`, `test-public-a11y.js` (public-page keyboard behaviour, no login) and `test-auction-lists-client.js` (the auction lists update in place; it creates a throwaway player with auction data through `tests/support/village-fixture-session.php auctions`) need a browser. Its pinned Playwright lives in `dev/client-tests/` (`package.json` + `package-lock.json`), which also pins oxlint: `dev/client-tests/run.sh` lints first-party JS with it first (root `.oxlintrc.json`; vendored bundles, generated locale strings and `assets/` are ignored). `node_modules`, `.env.local` and `.password.local` are gitignored, `dev/` is in `.dockerignore`, and Renovate tracks the npm manifest in the "dev tooling" group. The browser binary is installed per machine, not committed.
 
 ```sh
 cd dev/client-tests && npm ci && npx playwright install chromium   # once

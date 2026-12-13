@@ -15,7 +15,7 @@
         try {
             var parsed = JSON.parse(storage.getItem(STORAGE_KEY) || '{}');
             return parsed && typeof parsed === 'object' ? parsed : {};
-        } catch (e) {
+        } catch {
             return {};
         }
     }
@@ -23,7 +23,7 @@
     function writeState(storage, state) {
         try {
             storage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } catch (e) {
+        } catch {
             /* storage blocked or full: the menu still works for this page view */
         }
     }
@@ -31,7 +31,7 @@
     function getStorage(win) {
         try {
             return win.localStorage || null;
-        } catch (e) {
+        } catch {
             return null;
         }
     }

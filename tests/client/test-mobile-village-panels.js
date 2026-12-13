@@ -97,7 +97,7 @@ async function loginState(browser, username, password) {
     await page.goto(baseUrl);
     try {
       await page.locator('input[name="name"]').waitFor({ timeout: 15000 });
-    } catch (error) {
+    } catch {
       const stem = `${captureDir()}/login-form-missing`;
       fs.writeFileSync(`${stem}.html`, await page.content());
       await page.screenshot({ path: `${stem}.png` }).catch(() => {});

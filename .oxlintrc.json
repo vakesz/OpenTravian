@@ -1,0 +1,10 @@
+{
+  "ignorePatterns": [
+    "**/node_modules/**",
+    "**/vendor/**",
+    "assets/**",
+    "game/deployment/public/js/**",
+    "game/deployment/public/game-client.js",
+    "services/**"
+  ]
+}

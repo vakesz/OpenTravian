@@ -619,7 +619,6 @@
 
   /* Swap in the pages (and category strip) the server rendered for a gender. */
   HeroAppearanceEditor.prototype.replaceMarkup = function (response) {
-    var wrapper = this.root.querySelector(".selectionWrapper");
     this.pageMarkup = [];
     this.pages().forEach(function (page) {
       this.pageMarkup.push(page.outerHTML);

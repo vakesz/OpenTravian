@@ -36,7 +36,7 @@
     var element = document.getElementById("auctionListsState");
     try {
       state = JSON.parse(element ? element.textContent : "{}") || {};
-    } catch (error) {
+    } catch {
       state = {};
     }
   }
