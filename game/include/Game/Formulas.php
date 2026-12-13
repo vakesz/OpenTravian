@@ -3492,10 +3492,6 @@ Crannies have 20% less capacity against teuton raids with hero + 10-20% from any
         self::$data['buildings'][35]['cost'] = [80, 120, 70, 90];
     }
 
-    /**
-     * @param mixed $type
-     * @return mixed
-     */
     public static function getOasisEffect($type)
     {
         if (!isset(self::$data['oases'][$type])) {
@@ -3550,10 +3546,6 @@ Crannies have 20% less capacity against teuton raids with hero + 10-20% from any
         return max(0, self::maxVacationDays() - $usedDays);
     }
 
-    /**
-     * @param mixed $x
-     * @param mixed $y
-     */
     public static function getAngleByXY($x, $y): float
     {
         $angle = rad2deg(atan2($y, $x));
@@ -3580,13 +3572,6 @@ Crannies have 20% less capacity against teuton raids with hero + 10-20% from any
     }
 
     /**
-     * @param mixed $u
-     * @param mixed $blevel
-     * @param mixed $hdp
-     * @param array<mixed> $h
-     * @param mixed $art_eff
-     * @param mixed $decrease_percent
-     * @param mixed $alliance_effect
      * @return float|int
      */
     public static function uTrainingTime($u, $blevel, $hdp = 0, array $h = [
@@ -3625,7 +3610,6 @@ Crannies have 20% less capacity against teuton raids with hero + 10-20% from any
             $time *= (100 - $decrease_percent) / 100;
         }
         $time *= $alliance_effect;
-        //it should be round instead of floor
         if (getGameSpeed() <= 10) {
             $time = round($time);
         }
@@ -3660,9 +3644,6 @@ Crannies have 20% less capacity against teuton raids with hero + 10-20% from any
         return 1;
     }
 
-    /**
-     * @param mixed $tribe
-     */
     public static function getSpyId($tribe): int
     {
         // Scout slot: Gaul Pathfinder and Hun Spotter are #3, Spartan Sentinel is #2.
@@ -3677,7 +3658,6 @@ Crannies have 20% less capacity against teuton raids with hero + 10-20% from any
     }
 
     /**
-     * @param mixed $u
      * @return (float|int)
      */
     public static function uSpeed($u)
@@ -3688,7 +3668,6 @@ Crannies have 20% less capacity against teuton raids with hero + 10-20% from any
     }
 
     /**
-     * @param mixed $race
      * @return (float|int)
      */
     public static function merchantSpeed($race)
@@ -3712,11 +3691,6 @@ Crannies have 20% less capacity against teuton raids with hero + 10-20% from any
         return $seconds <= 0 ? 0 : max(1, (int)round($seconds));
     }
 
-    /**
-     * @param mixed $race
-     * @param mixed $tradeOfficeLevel
-     * @param mixed $alliance_bonus
-     */
     public static function merchantCAP($race, $tradeOfficeLevel, $alliance_bonus = 1): float
     {
         $capacity = [1 => 500, 2 => 1000, 3 => 750, 5 => 500, 6 => 750, 7 => 500, 8 => 500, 9 => 750];
@@ -3741,10 +3715,6 @@ Crannies have 20% less capacity against teuton raids with hero + 10-20% from any
         ];
     }
 
-    /**
-     * @param mixed $u
-     * @return mixed
-     */
     public static function uCarry($u)
     {
         $race = unitIdToTribe($u) - 1;
@@ -3753,7 +3723,6 @@ Crannies have 20% less capacity against teuton raids with hero + 10-20% from any
     }
 
     /**
-     * @param mixed $lvl
      * @return (float|int)
      */
     public static function getTrapperValueByLevel($lvl)
@@ -3762,20 +3731,13 @@ Crannies have 20% less capacity against teuton raids with hero + 10-20% from any
                 "trap_multiplier");
     }
 
-    /**
-     * @param mixed $u
-     * @param mixed $hdp
-     */
     public static function checkHDPEffect($u, $hdp): bool
     {
         return (self::uUpkeep($u) - self::uUpkeep($u, $hdp)) > 0;
     }
 
     /**
-     * @param mixed $u
-     * @param mixed $hdp
      * @param bool $isBattle
-     * @return mixed
      */
     public static function uUpkeep($u, $hdp = 0, $isBattle = FALSE)
     {
@@ -3806,8 +3768,6 @@ Crannies have 20% less capacity against teuton raids with hero + 10-20% from any
     }
 
     /**
-     * @param mixed $u
-     * @param mixed $hdp
      * @return (float|int)
      */
     public static function getHDPAndNonHDPDiffCrop($u, $hdp)
@@ -3815,9 +3775,6 @@ Crannies have 20% less capacity against teuton raids with hero + 10-20% from any
         return self::uUpkeep($u) - self::uUpkeep($u, $hdp);
     }
 
-    /**
-     * @param mixed $registrationTime
-     */
     public static function getProtectionExtendTime($registrationTime): float
     {
         return (float)self::protectionSeconds(false);
@@ -3826,7 +3783,6 @@ Crannies have 20% less capacity against teuton raids with hero + 10-20% from any
     /**
      * Basic protection plus the one optional extension.
      *
-     * @param mixed $registrationTime
      * @return int
      */
     public static function getTotalProtectionTime($registrationTime)
@@ -3837,17 +3793,12 @@ Crannies have 20% less capacity against teuton raids with hero + 10-20% from any
     /**
      * Offer the extension during the last fifth of the basic window, so the
      * notice scales with the same schedule as the protection itself.
-     *
-     * @param mixed $registrationTime
      */
     public static function getProtectionShowExtendTime($registrationTime): float
     {
         return max(1, (int)round(self::getProtectionBasicTime($registrationTime) / 5));
     }
 
-    /**
-     * @param mixed $registrationTime
-     */
     public static function getProtectionBasicTime($registrationTime): float
     {
         return (float)self::protectionSeconds(true);
@@ -3871,10 +3822,6 @@ Crannies have 20% less capacity against teuton raids with hero + 10-20% from any
         return $basic ? $base : $extend;
     }
 
-    /**
-     * @param mixed $u
-     * @return mixed
-     */
     public static function uResearchCost($u)
     {
         $coeffs = self::uResearchCostCoeffs($u);
@@ -3894,7 +3841,6 @@ Crannies have 20% less capacity against teuton raids with hero + 10-20% from any
     }
 
     /**
-     * @param mixed $u
      * @return array<string, float|list<float|int>>|array<string, int>|array<string, int|list<int>>
      */
     private static function uResearchCostCoeffs($u)
@@ -3916,11 +3862,6 @@ Crannies have 20% less capacity against teuton raids with hero + 10-20% from any
         return $nullCost;
     }
 
-    /**
-     * @param mixed $u
-     * @param mixed $big
-     * @return mixed
-     */
     public static function uTrainingCost($u, $big = FALSE)
     {
         if ($u == Unit::TRAP) {
@@ -3939,10 +3880,6 @@ Crannies have 20% less capacity against teuton raids with hero + 10-20% from any
         return $cost;
     }
 
-    /**
-     * @param mixed $unitId
-     * @return mixed
-     */
     public static function uResearchTime($unitId)
     {
         // Unit training already applies the world-speed profile.  Research has
@@ -3972,9 +3909,7 @@ Crannies have 20% less capacity against teuton raids with hero + 10-20% from any
     }
 
     /**
-     * @param mixed $unitId
      * @param (float|int) $lvl
-     * @return mixed
      */
     public static function uUpgradeCost($unitId, $lvl)
     {
@@ -3991,9 +3926,7 @@ Crannies have 20% less capacity against teuton raids with hero + 10-20% from any
     }
 
     /**
-     * @param mixed $u
      * @param (float|int) $lvl
-     * @param mixed $b_level
      */
     public static function uUpgradeTime($u, $lvl, $b_level): int
     {
@@ -4008,11 +3941,6 @@ Crannies have 20% less capacity against teuton raids with hero + 10-20% from any
         return max(1, (int)round($researchTime * $c * $tc));
     }
 
-    /**
-     * @param mixed $race
-     * @param mixed $nr
-     * @return mixed
-     */
     public static function uResearchPreRequests($race, $nr)
     {
         if (!isset(self::$data['units'][$race - 1][$nr - 1]['breq'])) {
@@ -4021,9 +3949,6 @@ Crannies have 20% less capacity against teuton raids with hero + 10-20% from any
         return self::$data['units'][$race - 1][$nr - 1]['breq'];
     }
 
-    /**
-     * @param mixed $lvl
-     */
     public static function fieldProduction($lvl): float
     {
         $p = [
@@ -4063,7 +3988,6 @@ Crannies have 20% less capacity against teuton raids with hero + 10-20% from any
     }
 
     /**
-     * @param mixed $lvl
      * @return (float|int)
      */
     public static function bigStoreCAP($lvl)
@@ -4077,9 +4001,6 @@ Crannies have 20% less capacity against teuton raids with hero + 10-20% from any
         return (int)round(750 / 800 * self::storeCAP(0));
     }
 
-    /**
-     * @param mixed $lvl
-     */
     public static function storeCAP($lvl): float
     {
         $lvl = max(0, min(20, $lvl));
@@ -4087,8 +4008,6 @@ Crannies have 20% less capacity against teuton raids with hero + 10-20% from any
     }
 
     /**
-     * @param mixed $lvl
-     * @param mixed $race
      * @return float|int
      */
     public static function crannyCAP($lvl, $race)
@@ -4099,7 +4018,6 @@ Crannies have 20% less capacity against teuton raids with hero + 10-20% from any
     }
 
     /**
-     * @param mixed $lvl
      * @return (float|int)
      */
     public static function trapperValue($lvl)
@@ -4108,16 +4026,12 @@ Crannies have 20% less capacity against teuton raids with hero + 10-20% from any
                 "trap_multiplier");
     }
 
-    /**
-     * @param mixed $lvl
-     */
     public static function getMainBuildingValue($lvl): float
     {
         return round(100 / (pow(0.964, 1 - $lvl)));
     }
 
     /**
-     * @param mixed $big
      * @return list<int>
      */
     public static function celebrationCost($big = FALSE)
@@ -4135,7 +4049,6 @@ Crannies have 20% less capacity against teuton raids with hero + 10-20% from any
 
     /**
      * @param bool $big
-     * @param mixed $lvl
      * @return float|int
      */
     public static function celebrationTime($big = FALSE, $lvl = 1)
@@ -4146,9 +4059,6 @@ Crannies have 20% less capacity against teuton raids with hero + 10-20% from any
         return max(1, round($cool_down_time));
     }
 
-    /**
-     * @param mixed $lvl
-     */
     public static function townHallCelebrationTime($lvl): float
     {
         return pow(0.964, $lvl - 1);
@@ -4180,8 +4090,6 @@ Crannies have 20% less capacity against teuton raids with hero + 10-20% from any
      * neighbouring points and speeds above x10 keep the x10 value, matching
      * the README world-speed profile.
      *
-     * @param mixed $big
-     * @param mixed $speed
      * @return (float|int)|int
      */
     public static function celebrationCpAtSpeed($big, $speed)
@@ -4202,7 +4110,6 @@ Crannies have 20% less capacity against teuton raids with hero + 10-20% from any
 
     /**
      * @param bool $big
-     * @param mixed $curCP
      * @return (float|int)|float
      */
     public static function getCelebrationMaxCP($big = false, $curCP = null)
@@ -4230,10 +4137,6 @@ Crannies have 20% less capacity against teuton raids with hero + 10-20% from any
         return hypot($b['x'] - $a['x'], $b['y'] - $a['y']);
     }
 
-    /**
-     * @param mixed $a
-     * @param mixed $b
-     */
     public static function getDistance($a, $b): float
     {
         if (!is_array($a)) {
@@ -4246,7 +4149,6 @@ Crannies have 20% less capacity against teuton raids with hero + 10-20% from any
     }
 
     /**
-     * @param mixed $kid
      * @return array<string, mixed>
      */
     public static function kid2xy($kid)
@@ -4258,8 +4160,6 @@ Crannies have 20% less capacity against teuton raids with hero + 10-20% from any
     }
 
     /**
-     * @param mixed $a
-     * @param mixed $b
      * @return (float|int)
      */
     public static function delta($a, $b)
@@ -4268,8 +4168,6 @@ Crannies have 20% less capacity against teuton raids with hero + 10-20% from any
     }
 
     /**
-     * @param mixed $x
-     * @param mixed $y
      * @return (float|int)
      */
     public static function xy2kid($x, $y)
@@ -4278,7 +4176,6 @@ Crannies have 20% less capacity against teuton raids with hero + 10-20% from any
     }
 
     /**
-     * @param mixed $x
      * @return int
      */
     public static function coordinateFixer($x)
@@ -4289,9 +4186,6 @@ Crannies have 20% less capacity against teuton raids with hero + 10-20% from any
         return ((((int)$x + $size) % $max) + $max) % $max - $size;
     }
 
-    /**
-     * @param mixed $kid
-     */
     public static function isGrayArea($kid): bool
     {
         $xy = is_array($kid) ? $kid : self::kid2xy($kid);
@@ -4325,7 +4219,6 @@ Crannies have 20% less capacity against teuton raids with hero + 10-20% from any
     }
 
     /**
-     * @param mixed $race
      * @param bool $isCavalry
      * @return (float|int)
      */
@@ -4347,9 +4240,6 @@ Crannies have 20% less capacity against teuton raids with hero + 10-20% from any
         return $lvl < 3 ? 0 : $lvl * 3;
     }
 
-    /**
-     * @param mixed $race
-     */
     public static function getWallID($race): int
     {
         return [
@@ -4365,10 +4255,6 @@ Crannies have 20% less capacity against teuton raids with hero + 10-20% from any
         ][$race];
     }
 
-    /**
-     * @param mixed $race
-     * @param mixed $lvl
-     */
     public static function wallPower($race, $lvl): float
     {
         return round(100 * (pow(self::WALL_BASE[$race], $lvl) - 1));
@@ -4378,8 +4264,6 @@ Crannies have 20% less capacity against teuton raids with hero + 10-20% from any
      * Merchant capacity in percent of the tribe base. The Roman Trade Office
      * is twice as effective (Knowledge Base article 213).
      *
-     * @param mixed $race
-     * @param mixed $lvl
      * @return (float|int)
      */
     public static function TradeOfficeValue($race, $lvl)
@@ -4388,7 +4272,6 @@ Crannies have 20% less capacity against teuton raids with hero + 10-20% from any
     }
 
     /**
-     * @param mixed $lvl
      * @return (float|int)
      */
     public static function TournamentSqValue($lvl)
@@ -4397,7 +4280,6 @@ Crannies have 20% less capacity against teuton raids with hero + 10-20% from any
     }
 
     /**
-     * @param mixed $lvl
      * @return (float|int)
      */
     public static function StonemasonsLodgeValue($lvl)
@@ -4406,13 +4288,6 @@ Crannies have 20% less capacity against teuton raids with hero + 10-20% from any
     }
 
 
-    /**
-     * @param mixed $gid
-     * @param mixed $lvl
-     * @param mixed $mb
-     * @param mixed $n
-     * @return mixed
-     */
     public static function buildingUpgradeTime($gid, $lvl, $mb, $n = FALSE)
     {
         $rate = getGameSpeed();
@@ -4450,11 +4325,6 @@ Crannies have 20% less capacity against teuton raids with hero + 10-20% from any
         return max(1, $rate <= 10 ? round10($time) : round($time));
     }
 
-    /**
-     * @param mixed $gid
-     * @param mixed $lvl
-     * @return mixed
-     */
     public static function buildingUpgradeCosts($gid, $lvl)
     {
         if (!$gid) {
@@ -4483,9 +4353,6 @@ Crannies have 20% less capacity against teuton raids with hero + 10-20% from any
     }
 
     /**
-     * @param mixed $item_id
-     * @param mixed $lvl
-     * @param (array<mixed>|float|int)|(float|int)|int $to_lvl
      * @param bool $noCP
      * @return list<(float|int)>
      */
@@ -4502,12 +4369,6 @@ Crannies have 20% less capacity against teuton raids with hero + 10-20% from any
         return [$pop, $noCP ? 0 : $cp];
     }
 
-    /**
-     * @param mixed $gid
-     * @param mixed $lvl
-     * @param mixed $n
-     * @return mixed
-     */
     public static function buildingCropConsumption($gid, $lvl, $n = false)
     {
         if ($lvl <= 0) {
@@ -4518,13 +4379,10 @@ Crannies have 20% less capacity against teuton raids with hero + 10-20% from any
         }
         $cu = self::$data['buildings'][$gid - 1]['cu'];
 
-        //if ($n && C("Game.version") < 4) $cu /= 2;
         return ($lvl <> 1) ? round((5 * $cu + ($lvl - 1)) / 10) : $cu;
     }
 
     /**
-     * @param mixed $gid
-     * @param mixed $lvl
      * @return float|int
      */
     public static function buildingCP($gid, $lvl)
@@ -4540,8 +4398,6 @@ Crannies have 20% less capacity against teuton raids with hero + 10-20% from any
     }
 
     /**
-     * @param mixed $gid
-     * @param mixed $capital
      * @param bool $real
      * @return float|int
      */
@@ -4558,9 +4414,6 @@ Crannies have 20% less capacity against teuton raids with hero + 10-20% from any
         return (int)self::$data['buildings'][$gid - 1]['maxLvl'];
     }
 
-    /**
-     * @param mixed $cp
-     */
     public static function countCPVillages($cp): int
     {
         $multiplier = ceil(getGame('movement_speed_increase') / 50);
@@ -4575,9 +4428,6 @@ Crannies have 20% less capacity against teuton raids with hero + 10-20% from any
         return $n;
     }
 
-    /**
-     * @param mixed $n
-     */
     public static function newVillageCP($n): float
     {
         $multiplier = ceil(getGame('movement_speed_increase') / 50);
@@ -4590,9 +4440,6 @@ Crannies have 20% less capacity against teuton raids with hero + 10-20% from any
         return (int)ceil(500 / WorldSpeedProfile::startingCulturePointSpeed((int)getGameSpeed()));
     }
 
-    /**
-     * @param mixed $exp
-     */
     public static function heroLevel($exp): float
     {
         $x = self::getHeroExpLevelMultiplier();
@@ -4614,9 +4461,6 @@ Crannies have 20% less capacity against teuton raids with hero + 10-20% from any
         return self::HERO_POINTS_PER_LEVEL * (int)min((int)$level + 1, self::HERO_MAX_LEVEL);
     }
 
-    /**
-     * @return mixed
-     */
     public static function getHeroExpLevelMultiplier(): int
     {
         return (int)self::heroExpLevelMultiplierForSpeed(getGameSpeed());
@@ -4628,14 +4472,11 @@ Crannies have 20% less capacity against teuton raids with hero + 10-20% from any
      * Keeping this independent from the active configuration lets a speed
      * profile migration rescale existing hero experience without briefly
      * loading the old world configuration into the running application.
-     *
-     * @param mixed $speed
      */
     public static function heroExpLevelMultiplierForSpeed($speed): int
     {
         $speed = max(1, (int)$speed);
         $x = 1;
-        //fix of levels
         if ($speed <= 10) {
             $x = 1;
         } else if ($speed <= 1000) {
@@ -4657,7 +4498,6 @@ Crannies have 20% less capacity against teuton raids with hero + 10-20% from any
     }
 
     /**
-     * @param mixed $level
      * @return (float|int)
      */
     public static function heroExperience($level)
@@ -4666,9 +4506,6 @@ Crannies have 20% less capacity against teuton raids with hero + 10-20% from any
         return $x * 25 * $level * ($level + 1);
     }
 
-    /**
-     * @param mixed $level
-     */
     public static function heroRegenerationTime($level): float
     {
         $rate = Config::getProperty("game", "useNanoseconds") ? 1e9 : (Config::getProperty("game",
@@ -4684,8 +4521,6 @@ Crannies have 20% less capacity against teuton raids with hero + 10-20% from any
     }
 
     /**
-     * @param mixed $lvl
-     * @param mixed $tribe_id
      * @return array<int, mixed>
      */
     public static function heroRegenerateCost($lvl, $tribe_id)
@@ -4712,7 +4547,6 @@ Crannies have 20% less capacity against teuton raids with hero + 10-20% from any
 
     /**
      * @param (float|int) $value
-     * @param mixed $lvl
      */
     private static function trickyRounding($value, $lvl): float
     {
@@ -4748,7 +4582,6 @@ Crannies have 20% less capacity against teuton raids with hero + 10-20% from any
     }
 
     /**
-     * @param mixed $typeId
      * @return (float|int)
      */
     public static function getOasisStorage($typeId)
@@ -4790,9 +4623,6 @@ Crannies have 20% less capacity against teuton raids with hero + 10-20% from any
         return $elapsed <= $rate_tier1 ? 1 : ($elapsed <= $rate_tier2 ? 2 : 3);
     }
 
-    /**
-     * @param mixed $contributes
-     */
     public static function getAllianceBonusLevel($contributes): int
     {
         $level = 0;
@@ -4912,8 +4742,6 @@ Crannies have 20% less capacity against teuton raids with hero + 10-20% from any
     }
 
     /**
-     * @param mixed $x
-     * @param mixed $y
      * @param int $max_distance
      * @return array<string, float>
      */
@@ -4930,10 +4758,6 @@ Crannies have 20% less capacity against teuton raids with hero + 10-20% from any
         return $point;
     }
 
-    /**
-     * @param mixed $x
-     * @param mixed $y
-     */
     public static function getXYAngle($x, $y): float
     {
         $angle = rad2deg(atan2($y, $x));

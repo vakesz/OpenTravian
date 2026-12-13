@@ -26,10 +26,6 @@ class BuildingHelper
     }
 
     /**
-     * @param mixed $capital
-     * @param mixed $tribe
-     * @param mixed $item_id
-     * @param mixed $buildings
      * @param bool $isMaster
      * @param bool $shore
      */
@@ -40,11 +36,10 @@ class BuildingHelper
             return -1;
         }
         $buildMetadata = $buildingMetaData[$item_id - 1];
-        // T3 buildings retired by the current ruleset (the old Blacksmith).
+        // Buildings retired by the current ruleset are not buildable.
         if (($buildMetadata['req']['version'] ?? null) === '3-') {
             return -1;
         }
-        //capital and non capital
         if (isset($buildMetadata['req']['capital'])) {
             if ($buildMetadata['req']['capital'] == -1 && $capital) {
                 return -1;
@@ -63,7 +58,6 @@ class BuildingHelper
                 return -1;
             }
         }
-        // check for support multiple
         $alreadyBuilt = FALSE;
         $alreadyBuiltWithMaxLevel = FALSE;
         foreach ($buildings as $villageBuild) {
@@ -102,7 +96,6 @@ class BuildingHelper
             }
         }
         if (isset($buildMetadata['breq'])) {
-            // check for none pre-request
             foreach ($buildMetadata['breq'] as $req_item_id => $level) {
                 if ($level == -1) {
                     foreach ($buildings as $villageBuild) {
@@ -113,7 +106,6 @@ class BuildingHelper
                     }
                 }
             }
-            // check for pre-request
             foreach ($buildMetadata['breq'] as $req_item_id => $level) {
                 if ($level == -1) {
                     continue;
@@ -143,12 +135,7 @@ class BuildingHelper
     // 33: create granny
     //crop production contains free crop! (CROP + $upkeep - $cropLoading - $cropLoadingMaster)
     /**
-     * @param mixed $item_id
-     * @param mixed $level
-     * @param mixed $natar
      * @param (float|int) $cropProduction
-     * @param mixed $maxstore
-     * @param mixed $maxcrop
      * @param float|null $baseCrop field, oasis, mill and bakery crop per hour, without the hero or the +25% bonus
      */
     public function checkDependencies($item_id, $level, $natar, $cropProduction, $maxstore, $maxcrop, $baseCrop = null): int
@@ -186,22 +173,12 @@ class BuildingHelper
     // 1: Great Warehouse Artifact Needed
     // 2: WW Building Plan 1 Needed
     // 3: WW Building Plan 2 Needed (in Alliance)
-    /**
-     * @param mixed $aid
-     * @param mixed $uid
-     * @param mixed $kid
-     * @param mixed $item_id
-     * @param mixed $isWW
-     * @param mixed $wwLevel
-     */
     public function checkArtifactDependencies($aid, $uid, $kid, $item_id, $isWW, $wwLevel): int
     {
         if($uid == UserId::NATARS){
             return 0;
         }
         if ($item_id == Gid::GREAT_WAREHOUSE || $item_id == Gid::GREAT_GRANARY) {
-            //check great ware house plan
-            //artifact type 9 is for Great Warehouse or Granny
             if (!$isWW && ArtefactsModel::getArtifactEffectByType($uid, $kid, ArtefactsModel::ARTIFACT_GREAT_STORE) <= 0) {
                 return 1;
             }
@@ -228,9 +205,6 @@ class BuildingHelper
         return 0;
     }
 
-    /**
-     * @param mixed $uid
-     */
     public function checkIfPlayerHasWWBuildingPlan($uid): bool
     {
         $db = DB::getInstance();
@@ -238,10 +212,6 @@ class BuildingHelper
     }
 
     // Alliance configuration may also affect this value.
-    /**
-     * @param mixed $aid
-     * @param mixed $uid
-     */
     public function checkIfPlayerAllianceHasWWBuildingPlan($aid, $uid): bool
     {
         if (!$aid) {
@@ -261,9 +231,6 @@ class BuildingHelper
     }
 
 
-    /**
-     * @param mixed $uid
-     */
     public function hasPalaceAnywhere($uid): bool
     {
         $db = DB::getInstance();
@@ -278,11 +245,6 @@ class BuildingHelper
         return FALSE;
     }
 
-    /**
-     * @param mixed $max_warehouse
-     * @param mixed $max_granny
-     * @param mixed $cost
-     */
     public function checkWarehouseDependencies($max_warehouse, $max_granny, $cost): int
     {
         if ($cost[0] > $max_warehouse || $cost[1] > $max_warehouse || $cost[2] > $max_warehouse) {

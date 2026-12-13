@@ -41,7 +41,6 @@ use const MYSQLI_STORE_RESULT;
 
 class SendTroops extends RallyPointHTML
 {
-    /** @var array<mixed> */
     private $result = [
         "noProcess"   => true,
         "prepare"     => false,
@@ -68,9 +67,6 @@ class SendTroops extends RallyPointHTML
     /** @var \Controller\BuildCtrl|null */
     private $build;
 
-    /**
-     * @return mixed
-     */
     public function procContent(BuildCtrl $build)
     {
         $this->build = $build;
@@ -321,9 +317,6 @@ class SendTroops extends RallyPointHTML
         $this->result['ui']['attack_types'] = $attackTypes;
     }
 
-    /**
-     * @param mixed $kid
-     */
     public function isOasis($kid): bool
     {
         $db = DB::getInstance();
@@ -331,11 +324,6 @@ class SendTroops extends RallyPointHTML
         return $isOasis;
     }
 
-    /**
-     * @param mixed $kid
-     * @param mixed $isOasis
-     * @return mixed
-     */
     public function getOwner($kid, $isOasis)
     {
         $db = DB::getInstance();
@@ -380,7 +368,6 @@ class SendTroops extends RallyPointHTML
                     }
                 }
                 if ($error) {
-                    //there's no rallypoint!
                     $this->result['beforeError'] = true;
                     $this->result['beforeErrorMsg'] = T("RallyPoint", "Errors.heroDeployError");
                     $this->result['settings']['redeployHero'] = false;
@@ -397,10 +384,6 @@ class SendTroops extends RallyPointHTML
         return true;
     }
 
-    /**
-     * @param mixed $id
-     * @return mixed
-     */
     private function getSizeOfPlayerVillages($id)
     {
         $db = DB::getInstance();
@@ -408,9 +391,7 @@ class SendTroops extends RallyPointHTML
     }
 
     /**
-     * @param mixed $timestamp
      * @param string $timestampChecksum
-     * @return mixed
      */
     public function getA2b($timestamp, $timestampChecksum)
     {
@@ -420,18 +401,12 @@ class SendTroops extends RallyPointHTML
         return $db->query("SELECT * FROM a2b WHERE timestamp={$timestamp} AND timestamp_checksum='{$timestampChecksum}' AND uid=" . (int)Session::getInstance()->getPlayerId());
     }
 
-    /**
-     *
-     * @return mixed
-     * @param mixed $a2b
-     */
     private function prepare($a2b = false)
     {
         $db = DB::getInstance();
         $session = Session::getInstance();
         $village = Village::getInstance();
         if ($a2b) {
-            //check all options here! and other in send :D fucked me :(
             $this->result['settings']['units'] = [
                 1 => $a2b['u1'],
                 $a2b['u2'],
@@ -467,7 +442,6 @@ class SendTroops extends RallyPointHTML
                 $this->result['beforeErrorMsg'] = T("RallyPoint", "Errors.activeVillageChanged");
                 return $this->procSendTroopsContent();
             }
-            //errors like attack to ur self and alliance left
             if (isset($_REQUEST['edit']) && $_REQUEST['edit'] == 'edit') {
                 $this->removeA2b($a2b['timestamp'], $a2b['timestamp_checksum']);
                 $timestamp_params = $this->generateTimestampParams();
@@ -513,7 +487,6 @@ class SendTroops extends RallyPointHTML
             }
             $isOasis = $this->isOasis($this->result['settings']['to']['kid']);
             $isOasisOccupied = $isOasis ? $this->isOasisOccupied($this->result['settings']['to']['kid']) : false;
-            //process spy :>
             $sportCount = $this->result['settings']['units'][Formulas::getSpyId($session->getRace())];
             $nonSportCount = array_sum($this->result['settings']['units']) - $sportCount;
             if ($this->result['settings']['attack_type'] != MovementsModel::ATTACKTYPE_REINFORCEMENT && $sportCount > 0 && $nonSportCount <= 0) {
@@ -597,7 +570,6 @@ class SendTroops extends RallyPointHTML
             ];
         }
         if ($this->result['settings']['attack_type'] == MovementsModel::ATTACKTYPE_SPY) {
-            //spot
             $settings['options'][] = ["type" => "spy", "isOasis" => $isOasis];
         }
         $speeds = [];
@@ -711,19 +683,12 @@ class SendTroops extends RallyPointHTML
         return $this->procPrepareSendContent();
     }
 
-    /**
-     * @param mixed $kid
-     */
     public function isOasisOccupied($kid): bool
     {
         $db = DB::getInstance();
         return $db->fetchScalar("SELECT occupied FROM wdata WHERE id={$kid}") == 1;
     }
 
-    /**
-     * @param mixed $uid
-     * @return mixed
-     */
     public function getPlayerName($uid)
     {
         if ($uid == UserId::NATURE) {
@@ -733,13 +698,9 @@ class SendTroops extends RallyPointHTML
         return $db->fetchScalar("SELECT name FROM users WHERE id={$uid}");
     }
 
-    /**
-     * @return mixed
-     */
     private function procSendTroopsContent()
     {
         $village = Village::getInstance();
-        //need hero
         $view = new PHPBatchView("rallypoint/sendTroops");
         $view->vars = [
             "village"                    => ["did" => $village->getKid()],
@@ -781,7 +742,6 @@ class SendTroops extends RallyPointHTML
             return $html;
         };
         $troopsTable = ' <tr>';
-        //3first units.
         $end = $start + 8;
         foreach ([$start, $start + 3, $start + 6, $start + 8] as $i) {
             $x = $i == "hero" ? Unit::HERO : ($i - $start + 1);
@@ -794,7 +754,6 @@ class SendTroops extends RallyPointHTML
         }
         $troopsTable .= ' </tr>';
         $troopsTable .= ' <tr>';
-        //3first units.
         $end = $start + 9;
         foreach ([$start + 1, $start + 4, $start + 7, $start + 9] as $i) {
             $x = $i == "hero" ? Unit::HERO : ($i - $start + 1);
@@ -807,7 +766,6 @@ class SendTroops extends RallyPointHTML
         }
         $troopsTable .= ' </tr>';
         $troopsTable .= ' <tr>';
-        //3first units.
         foreach ([$start + 2, $start + 5, "hero"] as $i) {
             if ($i == "hero") {
                 $troopsTable .= '<td class="line-last regular"></td>';
@@ -828,10 +786,6 @@ class SendTroops extends RallyPointHTML
         return $troopsTable;
     }
 
-    /**
-     * @param mixed $timestamp
-     * @param mixed $timestampChecksum
-     */
     public function removeA2b($timestamp, $timestampChecksum): bool
     {
         $db = DB::getInstance();
@@ -854,9 +808,6 @@ class SendTroops extends RallyPointHTML
         ];
     }
 
-    /**
-     * @param array<mixed>|bool $a2b
-     */
     private function sendTroops($a2b): bool
     {
         if (Session::getInstance()->banned() || isServerFinished()) {
@@ -867,9 +818,7 @@ class SendTroops extends RallyPointHTML
         $kid = $a2b['to_kid'];
         $attack_type = $a2b['attack_type'];
         $redeployHero = $a2b['redeployHero'];
-        //check if village exists.
         if (!$this->getVillageState($kid)) {
-            //process cancelled.
             return false;
         }
         $isOasis = $this->isOasis($kid);
@@ -923,13 +872,11 @@ class SendTroops extends RallyPointHTML
         $sportCount = $units[Formulas::getSpyId($session->getRace())];
         $nonSportCount = array_sum($units) - $sportCount;
         if ($attack_type != MovementsModel::ATTACKTYPE_REINFORCEMENT && $sportCount > 0 && $nonSportCount <= 0) {
-            //spy if not spy :D
             $attack_type = MovementsModel::ATTACKTYPE_SPY;
         } elseif ($attack_type == MovementsModel::ATTACKTYPE_SPY) {
             $attack_type = MovementsModel::ATTACKTYPE_NORMAL;
         }
         if ($attackTypes[$attack_type]['disabled'] === true) {
-            //fuck this no problem aborting....
             return false;
         }
         $session = Session::getInstance();
@@ -947,7 +894,6 @@ class SendTroops extends RallyPointHTML
             return false;
         }
         if ($kid == $village->getKid()) {
-            //wowwww! what a ability:D
             return false;
         }
         if ($redeployHero) {
@@ -962,10 +908,8 @@ class SendTroops extends RallyPointHTML
         }
         $cap_kid = Formulas::xy2kid(0, 0);
         if ($kid == $cap_kid) {
-            // I told u that u can't.
             return false;
         }
-        //maybe u are banned.
         if ($session->banned()) {
             return false;
         }
@@ -983,7 +927,6 @@ class SendTroops extends RallyPointHTML
                 return false;
             }
         }
-        //should be did :(
         if ($this->result['settings']['to']['kid'] == $village->getKid()) {
             return false;
         }
@@ -1016,8 +959,6 @@ class SendTroops extends RallyPointHTML
         if ($isOasis) {
             Quest::getInstance()->setQuestBitwise('battle', Quest::BATTLE_ATTACK_OASIS, 1);
         }
-        //all right
-        //let's send units =>
         $calculator = new SpeedCalculator();
         $calculator->setFrom($session->getKid());
         $calculator->setTo($a2b['to_kid']);
@@ -1043,7 +984,6 @@ class SendTroops extends RallyPointHTML
                 $calculator->troopsWithHero();
             }
         }
-        //maybe items do for diplomacy alliances.
         if ($this->result['settings']['to']['uid'] == $session->getPlayerId()) {
             $calculator->isOwn();
         } elseif ($session->getAllianceId() > 0) {
@@ -1144,9 +1084,6 @@ class SendTroops extends RallyPointHTML
         return true;
     }
 
-    /**
-     * @param mixed $kid
-     */
     private function getVillageState($kid): bool
     {
         $db = DB::getInstance();
@@ -1164,10 +1101,6 @@ class SendTroops extends RallyPointHTML
         return false;
     }
 
-    /**
-     * @param mixed $kid
-     * @param mixed $isOasis
-     */
     public function isFarm($kid, $isOasis): bool
     {
         $db = DB::getInstance();
@@ -1177,9 +1110,6 @@ class SendTroops extends RallyPointHTML
         return $db->fetchScalar("SELECT isFarm FROM vdata WHERE kid={$kid}") == 1;
     }
 
-    /**
-     * @param mixed $kid
-     */
     private function hasBeginnerProtection($kid): int
     {
         $db = DB::getInstance();
@@ -1190,15 +1120,6 @@ class SendTroops extends RallyPointHTML
         return 0;
     }
 
-    /**
-     * @param mixed $timestamp
-     * @param mixed $timestamp_checksum
-     * @param mixed $to_kid
-     * @param mixed $units
-     * @param mixed $attack_type
-     * @param mixed $redeployHero
-     * @return mixed
-     */
     public function addA2b($timestamp, $timestamp_checksum, $to_kid, $units, $attack_type, $redeployHero = 0)
     {
         if (!isset($units[Unit::HERO])) {
@@ -1231,13 +1152,9 @@ class SendTroops extends RallyPointHTML
         return $db->lastInsertId();
     }
 
-    /**
-     * @return mixed
-     */
     private function procPrepareSendContent()
     {
         $village = Village::getInstance();
-        //need hero
         $view = new PHPBatchView("rallypoint/prepareSend");
         $view->vars = [
             "village" => [
@@ -1313,10 +1230,6 @@ class SendTroops extends RallyPointHTML
         return true;
     }
 
-    /**
-     * @param mixed $name
-     * @return mixed
-     */
     private function getVillageByNameLIKE($name)
     {
         $db = DB::getInstance();
@@ -1366,7 +1279,6 @@ class SendTroops extends RallyPointHTML
     {
         $this->getAvailableAttackTypes();//remove later not needed but for security i put it here
         $att_type = $this->result['settings']['attack_type'];
-        //let us fix this :>
         if (!isset($this->result['ui']['attack_types'][$att_type]) || ($this->result['ui']['attack_types'][$att_type]['disabled'])) {//user thinks he's smart :>
             foreach ($this->result['ui']['attack_types'] as $attackTypeId => $attackTypeSettings) {
                 if (!$attackTypeSettings['disabled'] && $attackTypeSettings['checked']) {
@@ -1408,14 +1320,7 @@ class SendTroops extends RallyPointHTML
         $isOasisOccupied = $isOasis ? $this->isOasisOccupied($this->result['settings']['to']['kid']) : false;
         $villageOwner = $this->getOwner($this->result['settings']['to']['kid'], $isOasis);
 
-        //        if(!$villageOwner){
-        //            $this->result['beforeError'] = TRUE;
-        //            $this->result['beforeErrorMsg'] = 'No player';
-        //            return FALSE;
-        //        }
 
-        //cant attack natar can
-        //can't reinforce oasis
         $this->result['settings']['to']['uid'] = $villageOwner;
         $this->result['settings']['to']['playerName'] = $villageOwner == 0 ? T(
             "Global",
@@ -1429,7 +1334,6 @@ class SendTroops extends RallyPointHTML
             $this->result['settings']['to']['kid'],
             $isOasis
         );
-        //!=Natars | != Oasis
         $skippedProtection = ($isOasis && !$isOasisOccupied) || ($villageOwner == 1 && !$this->result['settings']['to']['isFarm']);
         if (!Config::getProperty("custom", "skipProtectionOnAttack") && !$skippedProtection) {
             if ($villageOwner != $session->getPlayerId() && $this->hasBeginnerProtection($this->result['settings']['to']['kid']) == 1) {
@@ -1443,7 +1347,6 @@ class SendTroops extends RallyPointHTML
             $this->result['beforeErrorMsg'] = T("RallyPoint", "Errors.playerIsInVacation");
             return false;
         }
-        //should be did :(
         if ($this->result['settings']['to']['kid'] == $village->getKid()) {
             $this->result['beforeError'] = true;
             $this->result['beforeErrorMsg'] = T("RallyPoint", "Errors.cantAttackUrSelf");
@@ -1484,9 +1387,6 @@ class SendTroops extends RallyPointHTML
         return true;
     }
 
-    /**
-     * @param mixed $uid
-     */
     private function isInVacation($uid): bool
     {
         $uid = (int) $uid;

@@ -33,13 +33,11 @@ class RallyPoint extends RallyPointHTML
     /** Legacy rally-point form code for "found a new village" (`?a=6`); not a movement attack type. */
     public const NEW_VILLAGE_FORM = 6;
 
-    /** @var mixed */
     protected $rallyPointLvl;
     /** @var bool|float|int */
     protected $artifact;
     /** @var float|int */
     protected $dietArtefactEffect = 1;
-    /** @var array<mixed> */
     private $oases;
 
     public function __construct()
@@ -66,7 +64,6 @@ class RallyPoint extends RallyPointHTML
 
     /**
      * @param int $d
-     * @return mixed
      */
     public function procEnforcement($d)
     {
@@ -90,7 +87,6 @@ class RallyPoint extends RallyPointHTML
             "id" => 39,
         ];
         if ($row['kid'] == $village->getKid()) {
-            //own reinforcements
             $speeds = [];
             $units = array_fill(1, Unit::LAST, 0);
             $wholeCount = 0;
@@ -146,7 +142,6 @@ class RallyPoint extends RallyPointHTML
             if (WebService::isPost()) {//withdraw
                 $total = array_sum($units);
                 if ($total) {
-                    //process here
                     $move = new MovementsModel();
                     if (($wholeCount - $total) <= 0) {
                         if ($m->enforcementExists($d) && $m->deleteEnforce($d)) {
@@ -193,7 +188,6 @@ class RallyPoint extends RallyPointHTML
                 "noVillageLink" => TRUE,
                 "troopHeadline" => '<a href="' . profileUrl() . '">' . T("RallyPoint",
                         "ownTroops") . '</a>',
-                //maybe show coordinates
                 "info" => [
                     [
                         "type" => "Arrival",
@@ -226,7 +220,6 @@ class RallyPoint extends RallyPointHTML
             if ($row['race'] == Tribes::NATURE) {
                 $villageData = $player = [];
             } else {
-                //others reinforcement
                 $villageData = $db->query("SELECT owner, name FROM vdata WHERE kid={$row['kid']}")->fetch_assoc();
                 $player = $db->query("SELECT name FROM users WHERE id={$villageData['owner']}")->fetch_assoc();
             }
@@ -288,10 +281,9 @@ class RallyPoint extends RallyPointHTML
             $total = array_sum($units);
             $calculator->setMinSpeed($speeds);
             $timeTaken = $calculator->calc();
-            if (strtolower($_SERVER['REQUEST_METHOD']) == 'post') {//withdraw
+            if (strtolower($_SERVER['REQUEST_METHOD']) == 'post') {
                 if ($total) {
                     $move = new MovementsModel();
-                    //process here
                     if (($wholeCount - $total) <= 0) {
                         if ($m->deleteEnforce($d) && $row['race'] <> Tribes::NATURE) {
                             $move->addMovement($row['to_kid'], $row['kid'], $row['race'], $units, 0, 0, 0, 0, MovementsModel::MODE_RETURN, MovementsModel::ATTACKTYPE_REINFORCEMENT, $miliseconds, $miliseconds + $timeTaken * Time::SECOND_MS);
@@ -347,7 +339,6 @@ class RallyPoint extends RallyPointHTML
                 "troopHeadline" => '<a href="' . profileUrl((int) ($row['race'] == Tribes::NATURE ? 0 : $villageData['owner'])) . '">' . sprintf(T("RallyPoint",
                         "reinforcementForPlayerName"),
                         $row['race'] == Tribes::NATURE ? T("Global", "NatureName") : $player['name']) . '</a>',
-                //maybe show coordinates
                 "info" => $info,
                 "showTroopsNum" => TRUE,
                 "showTroopsType" => TRUE,
@@ -378,8 +369,6 @@ class RallyPoint extends RallyPointHTML
 
     /**
      * @param array<int, int> $units
-     * @param mixed $race
-     * @return array<mixed>
      */
     public function sortUnitsAssociated($units, $race = 0)
     {
@@ -396,9 +385,6 @@ class RallyPoint extends RallyPointHTML
         return $sorted;
     }
 
-    /**
-     * @return mixed
-     */
     public function procSettlers()
     {
         if (!isset($_POST['timestamp'])) {
@@ -420,13 +406,8 @@ class RallyPoint extends RallyPointHTML
             $total = $db->fetchScalar("SELECT COUNT(kid) FROM vdata WHERE owner=" . Session::getInstance()->getPlayerId());
             $settlers = $db->fetchScalar("SELECT u10 FROM units WHERE kid=" . Village::getInstance()->getKid());
             if (Session::getInstance()->getCP() < Formulas::newVillageCP($total + 1)) {
-                //$result['error'] = true;
-                //$result['errorMsg'] = sprintf(T("RallyPoint", "Settlers", "notEnoughCulturePoints"), $session->cp, Metadata::getInstance()->get_new_village_cp_needed(sizeof($session->villages)));
                 return;
             } else if ($settlers < 3) {
-                //$result['error'] = true;
-                //$result['errorMsg'] = sprintf(T("RallyPoint", "Settlers", "notEnoughSettlers"), $village->unitarray['u' . $settler], 3);
-                //return $result;
                 return;
             }
             $kid = $a2b['to_kid'];
@@ -484,7 +465,6 @@ class RallyPoint extends RallyPointHTML
             redirect("/build.php?id=" . Slot::RALLY_POINT . "&tt=1");
             exit();
         } else {
-            //type 6
             $kid = isset($_GET['kid']) && is_numeric($_GET['kid']) ? $_GET['kid'] : NULL;
             $db = DB::getInstance();
             $wdata = $db->query("SELECT fieldtype, occupied FROM wdata WHERE id=" . (int)$kid);
@@ -498,7 +478,6 @@ class RallyPoint extends RallyPointHTML
             } else if ($wdata === FALSE || $wdata['occupied'] || !$wdata['fieldtype']) {//village is captured!
                 return FALSE;
             }
-            //let's send em =>
             $result = [
                 "kid" => $kid,
                 "error" => FALSE,
@@ -525,13 +504,8 @@ class RallyPoint extends RallyPointHTML
             $total = $db->fetchScalar("SELECT COUNT(kid) FROM vdata WHERE owner=" . Session::getInstance()->getPlayerId());
             $settlers = $db->fetchScalar("SELECT u10 FROM units WHERE kid=" . Village::getInstance()->getKid());
             if (Session::getInstance()->getCP() < Formulas::newVillageCP($total + 1)) {
-                //$result['error'] = true;
-                //$result['errorMsg'] = sprintf(T("RallyPoint", "Settlers", "notEnoughCulturePoints"), $session->cp, Metadata::getInstance()->get_new_village_cp_needed(sizeof($session->villages)));
                 return;
             } else if ($settlers < 3) {
-                //$result['error'] = true;
-                //$result['errorMsg'] = sprintf(T("RallyPoint", "Settlers", "notEnoughSettlers"), $village->unitarray['u' . $settler], 3);
-                //return $result;
                 return;
             }
             if (Formulas::isGrayArea($kid)) {
@@ -561,7 +535,6 @@ class RallyPoint extends RallyPointHTML
                 "noVillageLink" => TRUE,
                 "troopHeadline" => '<a href="/karte.php?d=' . $kid . '">' . T("RallyPoint",
                         "createNewVillage") . ' ‎<span class="coordinates coordinatesWrapper"><span class="coordinateX">(' . coordinateNumberHTML($xy['x']) . '</span><span class="coordinatePipe">|</span><span class="coordinateY">' . coordinateNumberHTML($xy['y']) . ')</span></span>‎</a></a>',
-                //maybe show coordinates
                 "info" => [
                     [
                         "type" => "resources",
@@ -610,11 +583,6 @@ class RallyPoint extends RallyPointHTML
         }
     }
 
-    /**
-     * @param mixed $timestamp
-     * @param mixed $timestampChecksum
-     * @return mixed
-     */
     public function getA2b($timestamp, $timestampChecksum)
     {
         $db = DB::getInstance();
@@ -623,10 +591,6 @@ class RallyPoint extends RallyPointHTML
         return $db->query("SELECT * FROM a2b WHERE timestamp={$timestamp} AND timestamp_checksum='{$timestampChecksum}' AND uid=" . (int)Session::getInstance()->getPlayerId());
     }
 
-    /**
-     * @param mixed $timestamp
-     * @param mixed $timestampChecksum
-     */
     function removeA2b($timestamp, $timestampChecksum): void
     {
         $db = DB::getInstance();
@@ -635,11 +599,6 @@ class RallyPoint extends RallyPointHTML
         $db->query("DELETE FROM a2b WHERE timestamp={$timestamp} AND timestamp_checksum='{$timestampChecksum}' AND uid=" . (int)Session::getInstance()->getPlayerId() . " LIMIT 1");
     }
 
-    /**
-     * @param mixed $units
-     * @param mixed $race
-     * @return array<mixed>
-     */
     public function sortUnits($units, $race = 0)
     {
         $sorted = [];
@@ -658,16 +617,13 @@ class RallyPoint extends RallyPointHTML
         return $sorted;
     }
 
-    //process evasion settings.(On | Off)
 
     /**
      * @param int $timestamp
-     * @param mixed $timestamp_checksum
      * @param float|int|string $to_kid
      * @param array<int, int> $units
      * @param int $attack_type
      * @param int $redeployHero
-     * @return mixed
      */
     function addA2b($timestamp, $timestamp_checksum, $to_kid, $units, $attack_type, $redeployHero = 0)
     {
@@ -699,12 +655,9 @@ class RallyPoint extends RallyPointHTML
         return $db->lastInsertId();
     }
 
-    //incoming attacks table.
 
     /**
-     * @param array<mixed> $l
      * @param int $tt
-     * @return mixed
      */
     public function procContent(&$l, $tt = 1)
     {
@@ -860,8 +813,6 @@ class RallyPoint extends RallyPointHTML
     }
 
     /**
-     * @param mixed $page
-     * @param mixed $subFilters
      * @return array<string, int|string>
      */
     public function getIncomingMovements(&$page, $subFilters = [
@@ -910,7 +861,6 @@ class RallyPoint extends RallyPointHTML
             }
             $info = [];
             if ($mode == 'inReturn' && !empty($row['data'])) {
-                //loots
                 $carryAndLoot = explode(",", $row['data']);
                 if ($carryAndLoot[4] > 0 || ((int)$carryAndLoot[0] + (int)$carryAndLoot[1] + (int)$carryAndLoot[2] + (int)$carryAndLoot[3]) > 0) {
                     $info[] = [
@@ -933,7 +883,6 @@ class RallyPoint extends RallyPointHTML
             switch ($mode) {
                 case 'inReturn':
                     if ((int)$row['kid'] == 0) {
-                        //escape
                         $troopHeadline = '<a href="/karte.php?d=0">' . T("RallyPoint", "return") . ' ' . T("RallyPoint",
                                 "from") . ' ' . T("RallyPoint", "CrannyForest") . '</a>';
                         break;
@@ -1031,8 +980,6 @@ class RallyPoint extends RallyPointHTML
     }
 
     /**
-     * @param mixed $page
-     * @param mixed $subFilters
      * @return array<string, int|string>
      */
     public function getOutgoingMovements(&$page, $subFilters = [
@@ -1103,7 +1050,6 @@ class RallyPoint extends RallyPointHTML
                 "abort" => $row['attack_type'] == MovementsModel::ATTACKTYPE_EVASION || $canAbort
             ];
             if ((int)$row['to_kid'] == 0) {
-                //escape
                 $troopHeadline = '<a href="/karte.php?d=0">' . T("RallyPoint", "outEscape") . '</a>';
                 goto afterSwitch;
             }
@@ -1162,21 +1108,16 @@ class RallyPoint extends RallyPointHTML
     }
 
     /**
-     * @param mixed $page
      * @param int $filter
-     * @param mixed $oasis
-     * @return mixed
      */
     public function processInVillageTroops(&$page, $filter = 0, $oasis = false)
     {
         $village = Village::getInstance();
         $session = Session::getInstance();
-        //to own village
         $return = [
             'count' => 0,
             "results" => '',
         ];
-        //oasis reinforcements
         $m = new RallyPointModel();
         $trappedCount = $oasis ? 0 : $m->getTrappedCount($filter == 4 ? 1 : 0);
         $enforcesCount = $oasis ? $m->getOasisEnforcesCount($oasis) : $m->getEnforcesCount($filter == 4 ? 1 : 0);
@@ -1254,19 +1195,13 @@ class RallyPoint extends RallyPointHTML
                 $return['results'] .= '<a name="td"></a>';
             }
         }
-        //village and oasis of course :D
         $this->getVillageEnforces($page, $filter, 1, $enforcesCount, $return, $oasis);
         if (!$oasis)
             $this->getVillageTrapped($page, $filter, 1 + $enforcesCount, $trappedCount, $return);
-        //oasis reinforcements!
         return $return;
     }
 
     /**
-     * @param mixed $race
-     * @param mixed $units
-     * @param mixed $hdp
-     * @param mixed $effect
      * @return (float|int)|int
      */
     private function getTotalCropConsumption($race, $units, $hdp, $effect = 1)
@@ -1288,12 +1223,8 @@ class RallyPoint extends RallyPointHTML
     }
 
     /**
-     * @param mixed $page
-     * @param mixed $filter
      * @param int $lastResults
      * @param int $enforcesCount
-     * @param array<mixed> $result
-     * @param mixed $oasis
      */
     public function getVillageEnforces(&$page, $filter, $lastResults, $enforcesCount, &$result, $oasis = false): void
     {
@@ -1302,7 +1233,7 @@ class RallyPoint extends RallyPointHTML
         $db = DB::getInstance();
         $end = ceil($lastResults / $session->getRallyPointRecordsPerPage()); //finish of the last results
         $usedOnEnd = $session->getRallyPointRecordsPerPage() - (($end * $session->getRallyPointRecordsPerPage()) - $lastResults);
-        $free = $page == $end ? ($end * $session->getRallyPointRecordsPerPage()) - $lastResults : $session->getRallyPointRecordsPerPage();//free results the last page /** $end * $limit - $total */
+        $free = $page == $end ? ($end * $session->getRallyPointRecordsPerPage()) - $lastResults : $session->getRallyPointRecordsPerPage();
         $pageFrom = ($page - $end) * $session->getRallyPointRecordsPerPage();
         if ($page > $end) {
             $pageFrom -= $usedOnEnd; //page from -results shown!
@@ -1469,21 +1400,17 @@ class RallyPoint extends RallyPointHTML
     }
 
     /**
-     * @param mixed $page
-     * @param mixed $filter
      * @param int $lastResults
      * @param int $trappedCount
-     * @param mixed $result
      */
     public function getVillageTrapped(&$page, $filter, $lastResults, $trappedCount, &$result): void
     {
         $mySessionVillage = Village::getInstance();
         $session = Session::getInstance();
         $db = DB::getInstance();
-        //others trapped units!
         $end = ceil($lastResults / $session->getRallyPointRecordsPerPage()); //finish of the last results
         $usedOnEnd = $session->getRallyPointRecordsPerPage() - (($end * $session->getRallyPointRecordsPerPage()) - $lastResults);
-        $free = $page == $end ? ($end * $session->getRallyPointRecordsPerPage()) - $lastResults : $session->getRallyPointRecordsPerPage();//free results the last page /** $end * $limit - $total */
+        $free = $page == $end ? ($end * $session->getRallyPointRecordsPerPage()) - $lastResults : $session->getRallyPointRecordsPerPage();
         $pageFrom = ($page - $end) * $session->getRallyPointRecordsPerPage();
         if ($page > $end) {
             $pageFrom -= $usedOnEnd; //page from -results shown!
