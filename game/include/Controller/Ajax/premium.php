@@ -477,7 +477,6 @@ class premium extends AjaxBase
      */
     private function buyResources($featureKey): void
     {
-        //TODO: check if resources are full or not
         $config = Config::getInstance();
         $packageId = preg_replace('/[^0-9]/', '', $featureKey);
         $packages = $config->extraSettings->buyResources['packages'];
@@ -515,6 +514,21 @@ class premium extends AjaxBase
             if (!$realPackage['is_single'] || $realPackage['resource'] == $i + 1) {
                 $resources[$i] = ($realPackage['hours']) *  $productionAvg;
             }
+        }
+
+        // Same storage-full handling as oneHourOfProduction(): clamp each
+        // resource to the free space and refuse the purchase when nothing
+        // would actually be delivered.
+        $village = Village::getInstance();
+        $currentResources = $village->getCurrentResources();
+        $limits = [(int) $village->get("maxstore"), (int) $village->get("maxstore"), (int) $village->get("maxstore"), (int) $village->get("maxcrop")];
+        $deliverable = 0;
+        for ($i = 0; $i < 4; ++$i) {
+            $deliverable += min($resources[$i], max(0, $limits[$i] - $currentResources[$i]));
+        }
+        if ($deliverable <= 0) {
+            $this->unavailablePremiumAction();
+            return;
         }
 
         $entryLevel = $db->transactionLevel();
