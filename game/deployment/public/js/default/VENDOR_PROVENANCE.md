@@ -32,6 +32,5 @@ Notes
   plain space; the official build restores it.
 - `tippy.js` has no public unminified upstream matching the shipped bytes (its
   version could not be matched against any published 5.x/6.x tarball). It is
-  `dev/asset-format/format.mjs` (prettier 3.9.10) output of the previously
-  committed file; `dev/asset-format/verify-equivalence.mjs` proves AST equality
-  with the original.
+  prettier 3.9.10 output of the previously committed file; AST equality with
+  the original was verified when it was formatted.

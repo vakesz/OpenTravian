@@ -155,11 +155,11 @@ Existing Gpack files whose import history predates this manifest are not relicen
 
 ## Stylesheet storage format
 
-`css_ltr/imports.css` and `css_rtl/imports.css` are the game stylesheets. The repository stores them formatted by `dev/asset-format/format.mjs` (prettier 3.9.10, deterministic, no hand edits); the production web image minifies them again. Retrieved 2026-11-06.
+`css_ltr/imports.css` and `css_rtl/imports.css` are the game stylesheets. The repository stores them formatted (prettier 3.9.10, printWidth 100, deterministic, no hand edits); the production web image minifies them again. Retrieved 2026-11-06.
 
 | File | SHA-256 of original reference bytes | SHA-256 of stored formatted file |
 |---|---|---|
 | `css_ltr/imports.css` | `6a45f2d91413f7a96af897cb1f9e74889b4fba5b43bd7368ad599fd271fb2e25` | `a296bdecb449d452d58b01f3aaf871cafef0008080d8f2e9bf5e42d50e892778` |
 | `css_rtl/imports.css` | `13562ae7e140b1283cc547ee700b36fb59f21bd60d0000b3c8400983900c8224` | `3ccde40f7aa296b80e08ba115bc6e02795a7a94a33de8d1fcea875d78c00f7dd` |
 
-Equivalence: `node dev/asset-format/verify-equivalence.mjs <original> <stored>` minifies both with esbuild and compares after normalising only whitespace after `:`/`(`, around `, ; { } /` (never inside strings or `url()`), the final `;` before `}`, and hex-colour case. Re-syncing from the reference must format the download before storing it and update both hashes in `tests/contracts/test-gpack-static-asset-contract.php`. Other single-line first-party SVGs were formatted the same way (svgo output of original and formatted file is identical).
+Equivalence was proven by minifying original and stored files with esbuild and comparing after normalising only whitespace after `:`/`(`, around `, ; { } /` (never inside strings or `url()`), the final `;` before `}`, and hex-colour case. Re-syncing from the reference must format the download (prettier, printWidth 100) before storing it, re-check equivalence the same way, and update both hashes in `tests/contracts/test-gpack-static-asset-contract.php`. Other single-line first-party SVGs were formatted the same way (svgo output of original and formatted file is identical).

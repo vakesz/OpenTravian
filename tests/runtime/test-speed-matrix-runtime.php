@@ -7,7 +7,7 @@ declare(strict_types=1);
 // checked against the vendor's speed table (construction and training /s, production x s, troop speed 1/2/2/2/4, celebration
 // time /1 /1 /2 /2 /4 and caps 500/500/250/250/125) and the x2 figures from 2026-11-07 (12 construction
 // times at Main Building level 11, Phalanx training 0:08:40 at Barracks level 1, Warehouse 11800, Granary 6300, Cranny 3000).
-// The sources, versions and open differences are listed in docs/world-speed.md.
+// The sources, versions and open differences are listed in docs/development.md (Local differences).
 
 if (!is_file('/travian/game/deployment/include/env.php')) {
     echo "Speed matrix runtime skipped outside the php container.\n";
