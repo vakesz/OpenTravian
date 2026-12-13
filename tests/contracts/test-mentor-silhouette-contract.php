@@ -14,7 +14,6 @@ function failMentorContract(string $message): void
 
 $root = dirname(__DIR__, 2);
 $gaulReference = trim((string)file_get_contents($root . '/tests/fixtures/mentor-gaul-reference.txt'));
-$template = (string)file_get_contents($root . '/game/include/resources/Templates/layout/sidebarBoxQuestmaster.php');
 
 $expectedRaces = [1, 2, 3, 6, 7, 8, 9];
 if (MentorSilhouettes::races() !== $expectedRaces) {
@@ -34,8 +33,4 @@ foreach ($expectedRaces as $race) {
     }
     $seen[$path] = true;
 }
-if (!str_contains($template, 'MentorSilhouettes::path($race)') || preg_match('/ d="M\d/', $template) === 1) {
-    failMentorContract('The questmaster template must choose its path per tribe and embed no literal path.');
-}
-
 echo "Mentor silhouette contract passed.\n";

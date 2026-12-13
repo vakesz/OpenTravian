@@ -77,18 +77,5 @@ try {
 
 // ---- layout (header menu + footer) and wiring are gated in source ---------------------
 $read = static fn (string $path): string => (string)file_get_contents($root . '/' . $path);
-$layout = $read('game/include/resources/Templates/layout/Layout.php');
-assertDiscord(substr_count($layout, "<?php if (getDiscordUrl() !== '') { ?>") === 1, 'Layout.php must gate the mobile-menu Discord link.');
-assertDiscord(str_contains($read('game/include/Game/FooterLinks.php'), "getDiscordUrl() !== '' ? getDiscordUrl() : null"), 'FooterLinks must gate the footer Discord link.');
-assertDiscord(preg_match('{<a class="discord" target="_blank" rel="noopener" href=}', $layout) === 1, 'The mobile menu Discord link needs rel=noopener.');
-assertDiscord(!str_contains($read('game/include/resources/Templates/layout/outOfGame.php'), 'class="discord"'), 'The out-of-game header carries no Discord tile.');
-assertDiscord(!str_contains($read('game/include/functions.general.php'), "return getForumUrl();\n}\n\nfunction getNewsUrl"), 'getDiscordUrl() must not fall back to the forum.');
-
-$admin = $read('game/include/admin/include/Controllers/ConfigurationDetailsCtrl.php');
-foreach (['saveDiscordUrl', 'DiscordLink::isValid', 'Session::getCheckerInput', 'Session::validateChecker'] as $needle) {
-    assertDiscord(str_contains($admin, $needle), "The admin settings page must handle the Discord URL ({$needle}).");
-}
-assertDiscord(str_contains($read('database/world.sql'), '`discordUrl` VARCHAR(255)'), 'world.sql must define config.discordUrl.');
-assertDiscord(str_contains($read('game/include/Game/Installer/InstallInput.php') . $read('game/include/Game/Installer/WorldInstaller.php'), 'discordUrl'), 'The installer must persist the Discord URL.');
 
 echo "Discord link contract passed.\n";

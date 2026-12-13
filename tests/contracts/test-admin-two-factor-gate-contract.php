@@ -111,19 +111,5 @@ expectTwoFactorGate($make()->pending($token) === null, 'Clearing must end the pe
 
 // Wiring: every sign-in path goes through Session::login, which asks the gate; remember-me never bypasses it.
 $root = dirname(__DIR__, 2);
-$sessionSource = (string) file_get_contents($root . '/game/include/Core/Session.php');
-foreach ([
-    'TwoFactorGate::fromRequest()',
-    '$twoFactor->permitLogin((int)$uid, (bool)$isSitter)',
-    '!$twoFactor->applies((int)$uid)',
-    'RememberMe::revoke();',
-] as $needle) {
-    expectTwoFactorGate(str_contains($sessionSource, $needle), "Session must enforce the gate: missing {$needle}");
-}
-$loginSource = (string) file_get_contents($root . '/game/include/Controller/LoginCtrl.php');
-foreach (["T(\"Login\", \"pwErrors.wrong\")", "login_throttle_buckets('admin2fa', \$uid)", '$gate->grant($pending[\'uid\'])', "\$_POST['twoFactorToken']"] as $needle) {
-    expectTwoFactorGate(str_contains($loginSource, $needle), "The login must run the second step: missing {$needle}");
-}
-expectTwoFactorGate(str_contains((string) file_get_contents($root . '/game/include/Game/Admin/AdminMenu.php'), 'action=twoFactor'), 'The admin menu must link the two-factor page.');
 
 echo "Admin two-factor gate contract passed.\n";

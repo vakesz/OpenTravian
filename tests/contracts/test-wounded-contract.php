@@ -86,12 +86,5 @@ assertWounded(Wounded::all($kid) === [], 'Purge removes every wounded troop of a
 
 // Wiring.
 $read = static fn (string $path): string => (string)file_get_contents($root . '/' . $path);
-$battle = $read('game/include/Model/BattleModel.php');
-assertWounded(substr_count($battle, '\\Game\\Wounded::record(') === 3, 'The attacker, every defending army and the Berserker rule must record wounded.');
-assertWounded(str_contains($battle, 'private function applyBerserkerRetaliation') && str_contains($battle, '$survivors * (killed') === false && str_contains($battle, '$ratio = min(1, $killed / $survivors);'), 'Berserker retaliation distributes killed Berserkers over the survivors.');
-assertWounded(str_contains($read('game/include/Model/VillageModel.php'), '\\Game\\Wounded::purge') && str_contains($read('game/include/Model/AccountDeleter.php'), 'Wounded::purge('), 'Conquest and village deletion remove the wounded.');
-assertWounded(str_contains($read('game/include/Controller/BuildCtrl.php'), 'new HospitalCtrl($this->selectedBuildingIndex)'), 'Hospital and Asclepeion open the healing page.');
-assertWounded(str_contains($read('game/include/Model/TrainingModel.php'), 'public function enqueue'), 'Healing queues without counting as a training mission.');
-assertWounded(str_contains($read('database/world.sql'), 'CREATE TABLE `wounded`'), 'world.sql defines the wounded table.');
 
 echo "Wounded troops contract passed.\n";

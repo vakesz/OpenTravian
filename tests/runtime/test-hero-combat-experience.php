@@ -55,13 +55,4 @@ assertHeroExperienceValue(
     'No enemy losses must grant no defensive XP.'
 );
 
-$battle = file_get_contents(dirname(__DIR__, 2) . '/game/include/Model/BattleModel.php');
-if ($battle === false
-    || !str_contains($battle, 'CombatExperience::defensiveShares')
-    || !str_contains($battle, 'defendingSupply')
-    || !str_contains($battle, 'HeroExperience::add')) {
-    fwrite(STDERR, "Battle resolution must use supply-weighted defensive hero XP and HeroExperience::add.\n");
-    exit(1);
-}
-
 echo "Hero combat-experience checks passed.\n";

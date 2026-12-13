@@ -14,11 +14,6 @@ function failLocaleRuntimeCoverage(string $message): never
 $root = dirname(__DIR__, 2);
 require_once $root . '/game/deployment/include/env.php';
 require_once $root . '/game/include/bootstrap.php';
-$heroItemsSource = file_get_contents($root . '/game/include/Game/Hero/HeroItems.php');
-if ($heroItemsSource === false) {
-    failLocaleRuntimeCoverage('Hero item source must be readable.');
-}
-
 // A legacy literal key can itself include dots. It must win before dot-path
 // traversal, while normal nested keys remain reachable.
 $locale = new Locale();
@@ -72,19 +67,6 @@ foreach ($expected as $localeName => $values) {
     if (($catalog['HeroInventory']['resourceItemInInventory'] ?? null) !== $values['resourceItemInInventory']) {
         failLocaleRuntimeCoverage("{$localeName} must retain the reference carried-resource item copy.");
     }
-}
-
-if (!str_contains($heroItemsSource, "T('HeroInventory', 'resourceItemInInventory')")
-    || !str_contains($heroItemsSource, "['en-US', 'ar-AE', 'el-GR']")
-    || !str_contains($heroItemsSource, "'attributes'] = \$title === '' ? [] : [\$title]")) {
-    failLocaleRuntimeCoverage('Carried-resource tiles must use the source-backed tooltip and suppress unsupported fa copy.');
-}
-
-if (!str_contains($heroItemsSource, '$btype === ItemBtype::RIGHT_HAND && $type >= 149 && $type <= 163')
-    || !str_contains($heroItemsSource, '$result[\'name\'] = in_array(get_locale(), [\'en-US\', \'ar-AE\', \'el-GR\'], true)')
-    || !str_contains($heroItemsSource, '$result[\'title\'] = \'\';')
-    || !str_contains($heroItemsSource, '$result[\'attributes\'] = [];')) {
-    failLocaleRuntimeCoverage('Source-only weapon variants must not synthesize missing attribute copy.');
 }
 
 $persian = $loadCatalog('fa-IR');

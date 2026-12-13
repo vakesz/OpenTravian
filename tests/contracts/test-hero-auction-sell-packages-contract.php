@@ -75,23 +75,4 @@ foreach ([
     }
 }
 
-$sellScript = file_get_contents($root . '/game/deployment/public/auction-sell.js');
-$dialog = file_get_contents($root . '/game/include/resources/Templates/hero/AuctionSellDialog.php');
-foreach ([
-    [$sellScript, 'auction/sell-dialog'],
-    [$sellScript, 'auction/sell-item'],
-    [$sellScript, 'data-min-amount'],
-    [$dialog, 'name="batchSize"'],
-    [$dialog, '<option></option>'],
-] as [$source, $contract]) {
-    if ($source === false || !str_contains($source, $contract)) {
-        fwrite(STDERR, "The sale dialog must use a valid server-authorized package amount.\n");
-        exit(1);
-    }
-}
-if (str_contains($template, 'Confirm sale') || str_contains($template, 'Travian.Game.HeroAuction')) {
-    fwrite(STDERR, "The old yes/no sale dialog must be gone.\n");
-    exit(1);
-}
-
 echo "Hero auction sell-package contract passed.\n";

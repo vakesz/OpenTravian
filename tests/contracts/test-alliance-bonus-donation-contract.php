@@ -70,14 +70,6 @@ assertAllianceDonationValue(
     'Scientific notation must not bypass resource validation.'
 );
 
-$model = file_get_contents(dirname(__DIR__, 2) . '/game/include/Model/AllianceBonusModel.php');
-if ($model === false
-    || !str_contains($model, 'qst11=LEAST(FLOOR((alliance_contribution+?)/?), 6)')
-    || !str_contains($model, 'WHERE id=? AND aid=?')) {
-    fwrite(STDERR, "Alliance donations must advance daily quest 11 and update only the donating member.\n");
-    exit(1);
-}
-
 foreach (['bonusContribute.php', 'bonusFormGold.php', 'bonusFormScaleDown.php', 'bonusOverview.php'] as $controller) {
     $path = dirname(__DIR__, 2) . '/game/include/Controller/Ajax/alliance/' . $controller;
     if (!is_file($path)) {

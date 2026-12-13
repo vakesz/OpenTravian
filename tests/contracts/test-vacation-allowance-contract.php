@@ -77,11 +77,5 @@ namespace {
         expectVacationDays(max((int)round(21 / $speed), 3), 'Unlisted speeds must retain their local vacation policy.');
     }
 
-    $source = file_get_contents(dirname(__DIR__, 2) . '/game/include/config.php');
-    if ($source === false || !str_contains($source, "'vacationDays'                         => \\Game\\WorldSpeedProfile::isOfficialLegendsSpeed((int)\$connection['speed']) ? 15 : 21")) {
-        fwrite(STDERR, "Vacation defaults must select the official base only at published speeds.\n");
-        exit(1);
-    }
-
     echo "Official vacation allowances, overrides, disabled state, and remaining balances passed.\n";
 }

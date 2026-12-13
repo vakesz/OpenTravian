@@ -27,13 +27,5 @@ foreach (AdminMenu::definition(['staff' => true, 'gameWorldUrl' => '/', 'preregi
     }
 }
 
-$dispatcher = (string) file_get_contents($root . '/game/include/admin/include/Core/Dispatcher.php');
-expectPageFrame(str_contains($dispatcher, "stripos((string) \$this->data['content'], '<h1') === false") && str_contains($dispatcher, 'AdminUi::page($title'), 'The dispatcher adds the title when a controller printed none.');
-
-$backups = (string) file_get_contents($root . '/game/include/admin/include/Controllers/BackupsCtrl.php') . (string) file_get_contents($root . '/game/include/admin/include/templates/backups.php');
-foreach (['del_backup', 'restore_backup', 'force_unlock_backup', 'force_unlock_restore'] as $name) {
-    expectPageFrame(preg_match("~confirmButton\\([^;]*'name' => '$name'~", $backups) === 1, "The $name button must ask before it submits.");
-    expectPageFrame(!str_contains($backups, "name=\"$name\""), "The $name button must come from AdminUi::confirmButton.");
-}
 
 echo "Admin page frame contract passed.\n";

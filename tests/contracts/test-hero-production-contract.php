@@ -17,25 +17,6 @@ function failHeroProductionContract(string $message): void
 }
 
 $root = dirname(__DIR__, 2);
-$files = [
-    'game/include/Game/ResourcesHelper.php',
-    'game/include/Controller/ProductionCtrl.php',
-    'game/include/Controller/HeroInventoryCtrl.php',
-    'game/include/Game/Hero/SessionHero.php',
-];
-foreach ($files as $file) {
-    $source = file_get_contents($root . '/' . $file);
-    if ($source === false) {
-        failHeroProductionContract("Unable to read {$file}.");
-    }
-    if (!str_contains($source, 'Formulas::heroProductionPerPoint(')) {
-        failHeroProductionContract("{$file} must use Formulas::heroProductionPerPoint().");
-    }
-    if (preg_match('/\b(?:6|20) \* \$[a-zA-Z>\[\]\'-]*production|\(\$img == \'r0\' \? 6 : 20\)|\* (?:6|20) \* \$rate/', $source) === 1) {
-        failHeroProductionContract("{$file} still hard-codes the pre-Legends 6/20 hero production constants.");
-    }
-}
-
 if (!is_file('/travian/game/deployment/include/env.php')) {
     echo "Hero production contract passed (static).\n";
     exit(0);

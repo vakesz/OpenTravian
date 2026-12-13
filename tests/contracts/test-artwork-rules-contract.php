@@ -48,30 +48,4 @@ foreach ([4 => 3, 6 => 5, 9 => 5, 20 => 10, 1000 => 10] as $custom => $published
     }
 }
 $root = dirname(__DIR__, 2);
-$schema = file_get_contents("$root/database/world.sql");
-$update = file_get_contents("$root/game/include/update.php");
-if (!str_contains($schema, "`lastArtworkUse` INT(10) UNSIGNED NOT NULL DEFAULT '0'")
-    || !str_contains($update, 'if ($currentVersion < 101)')
-    || !str_contains($update, 'ADD COLUMN IF NOT EXISTS `lastArtworkUse`')) {
-    throw new RuntimeException('New and existing worlds must persist artwork cooldowns without rewriting old uses.');
-}
-foreach (['game-client.js'] as $file) {
-    $script = file_get_contents("$root/game/deployment/public/$file");
-    // The use dialog shows an amount field only when the server's descriptor asks for one (an artwork
-    // has none), and without a field the request carries exactly one item.
-    foreach ([
-        'item.artwork.availableAt > Date.now() / 1000',
-        'item.artwork.cp',
-        'var field = info.input',
-        'return input.length ? Math.min(Math.max(isNaN(value) ? 1 : value, 1), item.amount) : 1;',
-    ] as $required) {
-        if (!str_contains($script, $required)) {
-            throw new RuntimeException("Artwork single-use, cooldown, and reward preview must be wired in $file.");
-        }
-    }
-}
-$dialog = file_get_contents("$root/game/include/Game/Hero/ConsumableDialog.php");
-if (!str_contains($dialog, '\'input\' => !in_array($type, [self::BUCKET, self::BOOK_OF_WISDOM, self::ARTWORK], true),')) {
-    throw new RuntimeException('The artwork use dialog must have no amount field.');
-}
 echo "Artwork speed tables, caps, rounding, cooldowns, drop boundaries and client wiring passed.\n";

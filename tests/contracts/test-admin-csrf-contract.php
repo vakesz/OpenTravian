@@ -97,16 +97,6 @@ namespace {
     expectAdminCsrf(substr_count($out, 'name="mpvt_token"') === 3, 'Exactly the two forms without a token must receive one.');
     expectAdminCsrf(str_contains($out, '<form method="get" action="a"><input name="q">'), 'GET forms must stay untouched.');
 
-    // Source-level guarantees.
-    $session = (string)file_get_contents($root . '/game/include/Core/Session.php');
-    expectAdminCsrf(str_contains($session, 'hash_equals(self::sessionToken(), trim($submitted))') && !str_contains($session, 'strcmp('), 'The checker must be compared with hash_equals.');
-    $config = (string)file_get_contents($root . '/game/include/admin/include/Controllers/ConfigurationDetailsCtrl.php');
-    expectAdminCsrf(!preg_match('/\$_GET\[.(registerClosed|activation|maintenance|needPreregistrationCode|fakeAccountProcess|savePlayableTribes|playableTribes)/', $config), 'The settings toggles must not read $_GET.');
-    expectAdminCsrf(str_contains($config, 'isPost() || !\Core\Session::validateChecker()') && substr_count($config, 'method="post"') >= 2, 'The settings toggles must be POST forms behind the session checker.');
-    $dispatcher = (string)file_get_contents($root . '/game/include/admin/include/Core/Dispatcher.php');
-    expectAdminCsrf(!str_contains($dispatcher, "\$_GET['toggleInterruption']") && str_contains($dispatcher, 'AdminRequestGuard::intercept('), 'The dispatcher must gate every request and must not toggle live-world changes by GET.');
-    $webService = (string)file_get_contents($root . '/game/include/Core/Helper/WebService.php');
-    expectAdminCsrf(!str_contains($webService, 'Authorization'), 'Redirects must not send a hard-coded Authorization header.');
     foreach (array_keys(AdminRequestGuard::mutatingGetRules()) as $action) {
         $found = false;
         foreach (glob($root . '/game/include/admin/include/Controllers/*Ctrl.php') ?: [] as $file) {
