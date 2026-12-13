@@ -73,9 +73,11 @@ $db = DB::getInstance();
 $kid = 4000000000;
 Wounded::purge($kid);
 try {
-    $db->query("INSERT INTO wounded (kid, nr, num, updated_at) VALUES ($kid, 1, 10, " . (time() - 86400) . ")");
+    // 23h old, not exactly a day: decayed() floors 10*0.9^(age/day), so at exactly 86400s any
+    // one-second tick between this insert and the read below drops the expected 9 to 8.
+    $db->query("INSERT INTO wounded (kid, nr, num, updated_at) VALUES ($kid, 1, 10, " . (time() - 82800) . ")");
     $db->query("INSERT INTO wounded (kid, nr, num, updated_at) VALUES ($kid, 4, 3, " . time() . ")");
-    assertWounded(Wounded::all($kid) === [1 => 9, 4 => 3], 'A day-old stack of 10 shows as 9; fresh wounded are untouched.');
+    assertWounded(Wounded::all($kid) === [1 => 9, 4 => 3], 'A 23-hour-old stack of 10 shows as 9; fresh wounded are untouched.');
     assertWounded(Wounded::take($kid, 1, 9) && !Wounded::take($kid, 1, 1), 'Troops entering the healing queue leave the wounded pool exactly once.');
     assertWounded(Wounded::all($kid) === [4 => 3], 'Taken troops are gone from the pool.');
     assertWounded(Wounded::record($kid, 4, [1 => 10]) === [], 'Nature units never become wounded.');
