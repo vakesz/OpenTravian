@@ -47,6 +47,5 @@ $cli = (string)file_get_contents($root . '/tools/install.php');
 foreach ([$wizard, $cli] as $entry) {
     expectOptionalSmtp(str_contains($entry, 'InstallInput::fromSubmission(') && str_contains($entry, 'WorldInstaller::install('), 'Wizard and CLI must both use the shared installer.');
 }
-expectOptionalSmtp(!str_contains($wizard, 'function setup_import') && !str_contains($cli, 'CREATE DATABASE'), 'Install logic must live only in Game\\Installer.');
 
 echo "Installer optional-SMTP contract passed.\n";

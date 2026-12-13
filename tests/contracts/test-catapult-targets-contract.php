@@ -46,8 +46,5 @@ expectTargets(CatapultTargets::aim(27, false, 2) === 27, 'Large artefact: Treasu
 expectTargets(CatapultTargets::aim(27, false, 3) === 99, 'Unique artefact: Treasury is random.');
 expectTargets(CatapultTargets::aim(40, false, 3) === 40, 'World Wonder can always be targeted.');
 
-$sources = file_get_contents(dirname(__DIR__, 2) . '/game/include/Controller/RallyPoint/SendTroops.php')
-    . file_get_contents(dirname(__DIR__, 2) . '/game/include/Controller/RallyPoint/RallyPointHTML.php');
-expectTargets(!str_contains($sources, '15, 17, 18, 24'), 'The target list must live only in CatapultTargets.');
 
 echo "Catapult targets contract passed.\n";

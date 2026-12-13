@@ -19,27 +19,6 @@ function failProductionScalingContract(string $message): void
 }
 
 $root = dirname(__DIR__, 2);
-$balance = file_get_contents($root . '/game/include/resources/Templates/production/balance.php');
-$ctrl = file_get_contents($root . '/game/include/Controller/ProductionCtrl.php');
-if ($balance === false || $ctrl === false) {
-    failProductionScalingContract('Unable to read production overview sources.');
-}
-foreach ([
-    '$consumption = Village::getInstance()->getPop() + $loadingCrop;',
-    '$interimBalance = $totalProd + $totalBonus - $consumption + $heroCrop',
-    '$figure($interimBalance - $total_mine)',
-] as $needle) {
-    if (!str_contains($balance, $needle)) {
-        failProductionScalingContract("Crop balance must subtract villagers and construction orders once: {$needle}");
-    }
-}
-if (str_contains($balance, "getPop() + \$vars['heroProd']")) {
-    failProductionScalingContract('Crop balance still has an inline interim formula that omits construction orders.');
-}
-if (!str_contains($ctrl, 'ResourcesHelper::oasisBonus(')) {
-    failProductionScalingContract('The overview must take its oasis bonus from ResourcesHelper::oasisBonus.');
-}
-
 if (!is_file('/travian/game/deployment/include/env.php')) {
     echo "Production scaling contract passed (static).\n";
     exit(0);

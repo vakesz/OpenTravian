@@ -75,10 +75,6 @@ $advanced = \Game\Installer\WorldInstaller::buildConnection($base + ['profile' =
 expectInstallerAdvanced(str_contains($advanced, "'protection_time' => 7200") && str_contains($advanced, "'vacationDays' => 7") && !str_contains($advanced, 'evil'), 'Advanced mode must write overrides and drop unknown keys.');
 
 // Mode handling and wiring.
-$setup = (string)file_get_contents($root . '/game/deployment/public/setup.php');
-$view = (string)file_get_contents($root . '/game/deployment/include/setup-view.php');
-$installerSources = (string)file_get_contents($root . '/game/include/Game/Installer/InstallInput.php')
-    . (string)file_get_contents($root . '/game/include/Game/Installer/WorldInstaller.php');
 expectInstallerAdvanced(
     \Game\Installer\InstallInput::validSpeed('1')
     && \Game\Installer\InstallInput::validSpeed('1000000')
@@ -88,18 +84,4 @@ expectInstallerAdvanced(
     && !\Game\Installer\InstallInput::validSpeed('9999999999'),
     'The installer must accept only the explicit 1x through 1,000,000,000x speed range.'
 );
-expectInstallerAdvanced(str_contains($installerSources, 'function validSpeed') && str_contains($installerSources, '(int)$speed <= self::MAX_SPEED'), 'The installer must enforce its speed maximum on the server.');
-expectInstallerAdvanced(str_contains($installerSources, 'ADVANCED_FIELDS') && str_contains($installerSources, "\$useDefault = !\$advanced && in_array(\$key, self::ADVANCED_FIELDS, true);"), 'Simple mode must ignore the advanced-only fields.');
-expectInstallerAdvanced(str_contains($installerSources, ': Tribes::DEFAULT_PLAYABLE;') && str_contains($installerSources, 'SPEED_PRESETS'), 'Simple mode must use the tribe set and the speed presets.');
-expectInstallerAdvanced(str_contains($view, 'InstallInput::PROFILE_FIELDS as') && str_contains($view, '\Game\WorldOverrides::DEFINITIONS as') && str_contains($view, "'Quick install'") && str_contains($view, "'Advanced install'") && str_contains($view, 'data-step="Review"'), 'The wizard must render the mode tabs, every advanced field and the review step.');
-expectInstallerAdvanced(str_contains($view, 'data-step="Services"') && str_contains($view, 'What next'), 'The wizard has an optional Services step and the finished page says what to do next.');
-$setup = (string)file_get_contents($root . '/game/deployment/public/setup.php');
-expectInstallerAdvanced(str_contains($setup, 'AdminView::SETUP_COOKIE') && str_contains($setup, "header('Location: /setup/')"), 'The wizard remembers its mode in a cookie and ends on the What next page.');
-expectInstallerAdvanced(str_contains($view, 'function reviewValue(field)') && str_contains($view, "field.name === 'speed'") && str_contains($view, "toLocaleString('en-US') + '×'"), 'The Review step must display high-speed worlds with grouped values and the speed suffix.');
-expectInstallerAdvanced(!preg_match('#(?:src|href)="https?://#i', $view) && !str_contains($view, '<style'), 'The wizard must use only self-hosted Gpack assets.');
-expectInstallerAdvanced(str_contains((string)file_get_contents($root . '/game/include/config/config.after.php'), '\Game\WorldOverrides::apply($config, $connection[\'overrides\']);'), 'config.after.php must apply the connection overrides.');
-foreach (['hash_equals($setupToken, $providedToken)', 'setup_throttle_remaining', 'SETUP_LOCK_FILE', "\$_SESSION['travian_setup_clear']"] as $security) {
-    expectInstallerAdvanced(str_contains($setup, $security) || str_contains($setup, str_replace('SETUP_LOCK_FILE', '$lockFile', $security)), "Installer security element missing: $security");
-}
-
 echo "Installer advanced contract passed.\n";

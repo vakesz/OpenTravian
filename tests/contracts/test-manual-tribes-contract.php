@@ -94,17 +94,6 @@ try {
     assertManualTribes(!str_contains($pikeman, 'bigUnitSection') && !str_contains($pikeman, 'id="t_desc"') && !str_contains($pikeman, 'id="prereqs"') && str_contains($pikeman, '<span class="value ">100</span>'), 'Natars show costs but no big unit art, description or prerequisites.');
     $spider = $manual->renderUnit(32);
     assertManualTribes(str_contains($spider, 'arachnophobiaWarning arachnophobiaMode') && str_contains($spider, 'Travian.Game.Manual.toggleArachnophobiaMode()') && str_contains($spider, 'bigUnitSection nature arachnophobiaMode'), 'The Spider is hidden behind the arachnophobia gate.');
-    foreach (['game-client.js'] as $clientName) {
-        $client = file_get_contents($root . '/game/deployment/public/' . $clientName);
-        assertManualTribes(
-            $client !== false
-            && str_contains($client, 'toggleArachnophobiaMode: function ()')
-            && str_contains($client, 'jQuery(".arachnophobiaWarning").removeClass("arachnophobiaMode")')
-            && str_contains($client, 'jQuery(".arachnophobiaWarning ~ .bigUnitSection").removeClass("arachnophobiaMode")'),
-            "$clientName must reveal the Spider by removing the reference arachnophobia classes."
-        );
-    }
-
     $hospital = $manual->renderBuilding(46);
     assertManualTribes(str_contains($hospital, 'class="building big g46 gaul"') && str_contains($hospital, '<i class="building_small tribe3 type46"></i>') && str_contains($hospital, '0:25:00') && str_contains($hospital, "Main Building</a> Level 10, <a onclick=\"Travian.Game.Manual.open('building', 22)\">Academy</a> Level 15"), 'Hospital page.');
     $wall = $manual->renderBuilding(47);

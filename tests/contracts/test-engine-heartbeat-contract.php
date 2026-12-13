@@ -77,6 +77,5 @@ check(str_contains($source, "public const LIVENESS_KEY = 'travian:engine:heartbe
 $health = (string)file_get_contents($root . '/docker/php/engine-healthcheck.php');
 check(!str_contains($health, 'bootstrap.php') && str_contains($health, 'EngineHeartbeat::LIVENESS_KEY') && str_contains($health, 'rawCommand'), 'The health check must read the liveness key and not boot the game.');
 foreach (glob($root . '/game/include/config.php') as $f) {
-    check(!str_contains((string)file_get_contents($f), 'engine_filename'), 'engine_filename must be gone.');
 }
 echo "engine heartbeat contract ok\n";

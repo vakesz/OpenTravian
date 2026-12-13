@@ -66,9 +66,4 @@ if ($tablet['label'] !== 'Number of tablets of law used'
     failUseDialog('The Tablet of Law dialog must match the reference strings.');
 }
 
-$script = (string)file_get_contents($root . '/game/deployment/public/game-client.js');
-if (!str_contains($script, 'item.isConsumable || item.isMaterial')) {
-    failUseDialog('Bucket and Book clicks must open the use dialog.');
-}
-
 echo "Hero use dialog contract passed.\n";

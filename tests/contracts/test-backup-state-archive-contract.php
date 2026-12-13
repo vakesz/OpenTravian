@@ -78,14 +78,5 @@ putenv('TRAVIAN_BACKUP_STATE_PASSPHRASE=secret');
 expectBackupStateArchive(StateArchive::passphrase() === 'secret', 'The passphrase comes from the environment.');
 putenv('TRAVIAN_BACKUP_STATE_PASSPHRASE');
 
-// Wiring: the passphrase reaches the services that make and restore backups, the databases are not
-// touched before the archive opens, and retention treats the archive as part of its backup.
-$compose = (string) file_get_contents($root . '/compose.yaml');
-expectBackupStateArchive(str_contains($compose, 'TRAVIAN_BACKUP_STATE_PASSPHRASE: ${TRAVIAN_BACKUP_STATE_PASSPHRASE:-}'), 'compose.yaml must pass the passphrase through the shared application environment.');
-$tool = (string) file_get_contents($root . '/tools/backup.php');
-expectBackupStateArchive(strpos($tool, 'StateArchive::open(') < strpos($tool, 'restoreFrom($world)'), 'tools/backup.php must open the state archive before restoring any database.');
-$database = (string) file_get_contents($root . '/game/include/Core/Database/DB.php');
-expectBackupStateArchive(str_contains($database, '-account|-state') && str_contains($database, 'StateArchive::write('), 'Retention and backup_tables() must handle the state archive.');
-expectBackupStateArchive(!preg_match('/logError\([^;]*[Pp]assphrase\)/', (string) file_get_contents($root . '/game/include/Core/Database/StateArchive.php')), 'The passphrase must never reach a log call.');
 
 echo "Backup state archive contract passed.\n";

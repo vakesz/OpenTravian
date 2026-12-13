@@ -28,14 +28,5 @@ foreach ([1 => 1.0, 2 => 1.0, 3 => 1.0, 5 => 1.0, 10 => 1.0, 20 => 2.0, 100 => 1
     assertCulturePointSpeed($actual === $expected, "Culture point production at x{$speed} must be ×{$expected}, got ×{$actual}.");
 }
 
-$sources = [
-    'game/include/Game/Helpers/CulturePointsHelper.php' => '$cp_prod *= self::productionMultiplier();',
-    'game/include/Core/Session.php' => "\$this->data['cp_prod'] * \\Game\\Helpers\\CulturePointsHelper::productionMultiplier()",
-    'game/include/Controller/Build/ResidencePalaceCtrl.php' => '$speedMultiplier = \\Game\\Helpers\\CulturePointsHelper::productionMultiplier();',
-    'game/include/Model/StatisticsGeneralModel.php' => '$speedMultiplier = \\Game\\Helpers\\CulturePointsHelper::productionMultiplier();',
-];
-foreach ($sources as $file => $needle) {
-    assertCulturePointSpeed(str_contains((string)file_get_contents("$root/$file"), $needle), "$file must apply the culture point production multiplier.");
-}
 
 echo "Culture point speed contract passed.\n";

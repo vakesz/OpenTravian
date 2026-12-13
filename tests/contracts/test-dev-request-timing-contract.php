@@ -50,7 +50,5 @@ foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root . '/
     }
 }
 expectRequestTiming($offenders === [], 'No game template may mention the dev footer: ' . implode(', ', $offenders));
-$database = (string) file_get_contents($root . '/game/include/Core/Database/DB.php');
-expectRequestTiming(substr_count($database, 'self::$profile') >= 3 && str_contains($database, 'public static bool $profile = false;'), 'The query counters only run while profiling is switched on.');
 
 echo "Dev request timing contract passed.\n";

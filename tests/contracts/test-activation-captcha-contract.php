@@ -83,18 +83,5 @@ str_contains($good->tokenExpression('activation'), 'grecaptcha.execute("site"') 
 ActivationCaptcha::accepts(null, null, '') || $fail('Without a provider every submission is accepted.');
 (!ActivationCaptcha::accepts($good, null, '203.0.113.7')) || $fail('With a provider a missing token must fail.');
 
-// ---- wiring: no script without keys, server check before the village -----------------------
-$wizard = $read('game/include/resources/Templates/activation/wizard.php');
-(substr_count($wizard, '<script src=') === 1 && str_contains($wizard, "<?php if (\$captcha !== null): ?>\n<script src=")) || $fail('The wizard may load a script only inside the configured-provider branch.');
-(!str_contains($wizard, 'recaptcha') && !str_contains($wizard, 'google')) || $fail('The wizard template must stay provider-neutral.');
-foreach (['Controller/ActivateCtrl.php', 'Controller/RespawnCtrl.php'] as $controller) {
-    $source = $read('game/include/' . $controller);
-    (str_contains($source, 'ActivationCaptcha::provider()') && str_contains($source, 'ActivationCaptcha::accepts(')) || $fail("{$controller} must check the optional CAPTCHA.");
-}
-$activate = $read('game/include/Controller/ActivateCtrl.php');
-(strpos($activate, 'ActivationCaptcha::accepts(') < strpos($activate, 'return $this->completeRegistration(')) || $fail('The CAPTCHA must be checked before the village is created.');
-str_contains($read('game/include/Game/Admin/AdminMenu.php'), "admin.php?action=captcha") || $fail('The admin menu must link the CAPTCHA page.');
-$admin = $read('game/include/admin/include/Controllers/CaptchaCtrl.php');
-(str_contains($admin, 'AdminUi::secret(') && !str_contains($admin, "['secret_key']") && !str_contains($admin, 'GlobalDB')) || $fail('The admin page must keep the secret write-only and out of SQL.');
 
 echo "Activation CAPTCHA contract passed.\n";

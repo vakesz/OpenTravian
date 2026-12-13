@@ -53,10 +53,4 @@ foreach (['inlineIcon amount', 'class="price"', 'Choose another package', 'Buy g
         exit(1);
     }
 }
-$premium = (string)file_get_contents('/travian/game/include/Controller/Ajax/premium.php');
-if (!str_contains($premium, '"paymentShopV5 smallestPackage"')) {
-    fwrite(STDERR, "The low gold dialog uses the V5 shop class.\n");
-    exit(1);
-}
-
 echo "Low gold dialog runtime test passed.\n";

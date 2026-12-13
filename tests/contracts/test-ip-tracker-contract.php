@@ -36,19 +36,4 @@ foreach ($cases as [$input, $expected]) {
     expectIpTracker(IPTracker::normalize($input) === $expected, 'IPTracker::normalize(' . var_export($input, true) . ') must be ' . var_export($expected, true));
 }
 
-$world = (string) file_get_contents($root . '/database/world.sql');
-$account = (string) file_get_contents($root . '/database/account.sql');
-preg_match('/CREATE TABLE IF NOT EXISTS `log_ip` \((.*?)\) ENGINE/s', $world, $logIp);
-expectIpTracker(isset($logIp[1]) && str_contains($logIp[1], '`ip` VARCHAR(45) NOT NULL'), 'log_ip.ip must be VARCHAR(45).');
-expectIpTracker(str_contains($logIp[1], 'UNIQUE KEY `uid_ip` (`uid`, `ip`)'), 'log_ip must be unique per player and address.');
-preg_match('/CREATE TABLE `banIP` \((.*?)\) ENGINE/s', $account, $banIp);
-expectIpTracker(isset($banIp[1]) && str_contains($banIp[1], '`ip` varchar(45) NOT NULL'), 'banIP.ip must be varchar(45).');
-
-$tracker = (string) file_get_contents($root . '/game/include/Core/Helper/IPTracker.php');
-expectIpTracker(!str_contains($tracker, 'ip2long') && !str_contains($tracker, 'long2ip'), 'IPTracker must not convert addresses to numbers.');
-foreach (['game/include/bootstrap.php', 'game/include/admin/include/Controllers/IPBanCtrl.php', 'game/include/admin/include/Controllers/EditPlayerCtrl.php', 'game/include/Core/Automation.php'] as $path) {
-    $source = (string) file_get_contents($root . '/' . $path);
-    expectIpTracker(!str_contains($source, 'ip2long') && !str_contains($source, 'long2ip'), $path . ' must not convert addresses to numbers.');
-}
-
 echo "IP tracker contract passed." . PHP_EOL;

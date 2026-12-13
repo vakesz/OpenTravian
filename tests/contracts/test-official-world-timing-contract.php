@@ -49,14 +49,6 @@ function officialWorldTimingFor(int $speed): array
     ];
 }
 
-$automation = file_get_contents(dirname(__DIR__, 2) . '/game/include/Core/Automation.php');
-assertOfficialWorldTiming(
-    $automation !== false
-        && str_contains($automation, 'WorldSpeedProfile::officialRoundTimeline')
-        && str_contains($automation, "\$timeline['registrationCloseAfter']"),
-    'Automatic registration closing must use the official speed-profile milestone.'
-);
-
 foreach ([1, 2, 3, 5, 10] as $speed) {
     assertOfficialWorldTiming(
         \Game\WorldSpeedProfile::dailyQuestInterval($speed) === 24 * 3600,

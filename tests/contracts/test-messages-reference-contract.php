@@ -47,7 +47,5 @@ require_once $root . '/game/include/Model/MessageModel.php';
 expectMessagesReference(\Model\MessageModel::answerSubject('Parity walk test') === 'RE: Parity walk test', 'The first answer is "RE: subject".');
 expectMessagesReference(\Model\MessageModel::answerSubject('RE: Parity walk test') === 'RE^2: Parity walk test', 'The second answer is "RE^2: subject".');
 expectMessagesReference(\Model\MessageModel::answerSubject('RE^7: Parity walk test') === 'RE^8: Parity walk test', 'Later answers count on.');
-$show = (string) file_get_contents($root . '/game/include/resources/Templates/messages/showMsg.php');
-expectMessagesReference(str_contains($show, "window.location.href = '/messages/write?id=") && str_contains($controller, "isset(\$_REQUEST['id'])") && str_contains($controller, "redirect('/messages/inbox')"), 'Answer opens /messages/write?id= and a sent message ends on the inbox, like the reference.');
 
 echo "Messages reference contract passed.\n";

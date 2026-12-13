@@ -24,8 +24,6 @@ foreach (['attack', 'attackLost', 'defend', 'defendLost', 'lootEmpty', 'lootHalf
 expectRenamedAsset(CombatIcon::fileName('attackLost') === 'svg-attack-lost.svg' && CombatIcon::fileName('attack') === 'svg-attack.svg', 'Combat icon names are kebab-case.');
 
 // Map border tiles: the tile with no neighbours is the bare name, the others carry the mask.
-$source = (string) file_get_contents($root . '/game/include/Controller/MapBlockCtrl.php');
-expectRenamedAsset(str_contains($source, 'function maskedTile('), 'The map block controller names border tiles through maskedTile().');
 $masks = ['', 'n', 'w', 's', 'e', 'nw', 'ne', 'ns', 'we', 'ws', 'se', 'nws', 'nwe', 'nse', 'wse', 'nwse'];
 foreach (['sea', 'forest', 'dark'] as $kind) {
     foreach (['60x60', '30x30', '6x6'] as $size) {

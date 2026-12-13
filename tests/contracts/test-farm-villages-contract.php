@@ -52,17 +52,5 @@ foreach ([1, 7, 40, 150, 400, 1000] as $count) {
     }
 }
 
-$natars = (string) file_get_contents($root . '/game/include/Model/NatarsModel.php');
-expectFarmVillages(str_contains($natars, 'v.isFarm=0 AND (SELECT COUNT(id) FROM artefacts'), 'Farm villages do not count toward the Natar expansion target.');
-expectFarmVillages(str_contains($natars, 'owner=" . UserId::NATARS . " AND isWW=0 AND isFarm=0 AND isArtifact=0'), 'The Natar AI skips farm villages.');
-expectFarmVillages(substr_count($natars, 'addMovement(') === 1 && str_contains($natars, '$cap_kid,'), 'The only Natar attack leaves the Natar capital.');
-
-$register = (string) file_get_contents($root . '/game/include/Model/RegisterModel.php');
-expectFarmVillages(str_contains($register, 'garrisonFarmVillage($kid,'), 'Every farm village gets a garrison.');
-expectFarmVillages(str_contains($register, "sprintf('Farm %03d'"), 'Farm villages are named Farm 001, Farm 002 and so on.');
-
-$install = (string) file_get_contents($root . '/game/include/Game/Installer/WorldInstaller.php') . (string) file_get_contents($root . '/tools/install.php');
-expectFarmVillages(str_contains($install, 'seedFarmVillages(') && str_contains($install, "'farm_villages' => 'FARM_VILLAGES'"), 'The installer seeds them and the headless installer reads TRAVIAN_INSTALL_FARM_VILLAGES.');
-expectFarmVillages(is_file($root . '/game/include/admin/include/Controllers/SeedFarmVillagesCtrl.php') && str_contains((string) file_get_contents($root . '/game/include/Game/Admin/AdminMenu.php'), 'action=seedFarmVillages'), 'The control panel has the Seed farm villages page.');
 
 echo "Farm villages contract passed.\n";

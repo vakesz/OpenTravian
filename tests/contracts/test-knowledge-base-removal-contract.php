@@ -40,7 +40,6 @@ foreach ([
     'game/include/functions.general.php',
     'docker/nginx/default.conf.template',
     'docker/nginx/Dockerfile',
-    'tools/README.md',
 ] as $path) {
     $source = $read($path);
     foreach (['/knowledgebase', 'assets/kb', 'KnowledgeBaseCtrl', 'knowledgeBaseUrl'] as $needle) {

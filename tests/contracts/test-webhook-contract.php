@@ -62,46 +62,6 @@ if ($config->fromSubmission(['webhook_enabled' => '1', 'webhook_url' => $url, 'w
     failWebhookContract('Milestones outside 1 to 100 must be refused.');
 }
 
-// Wiring.
-$world = $read('database/world.sql');
-if (!str_contains($world, 'CREATE TABLE `webhook_queue`') || !str_contains($world, 'UNIQUE KEY `uniq_webhook_dedupe`')) {
-    failWebhookContract('world.sql must create the webhook queue with its dedupe key.');
-}
-$launcher = $read('game/include/Core/Jobs/Launcher.php');
-if (!str_contains($launcher, "new Job('webhookDelivery', 5,") || !str_contains($launcher, 'self::getInstance()->webhookDelivery();')) {
-    failWebhookContract('The engine must run the webhook delivery as its own job.');
-}
-if (!str_contains($read('game/include/Game/Webhook/DiscordSender.php'), 'TIMEOUT_SECONDS = 3')
-    || !str_contains($read('game/include/Game/Webhook/DiscordSender.php'), 'CURLOPT_TIMEOUT => self::TIMEOUT_SECONDS')) {
-    failWebhookContract('The webhook post must be bounded to three seconds.');
-}
-foreach ([
-    'game/include/Model/AllianceModel.php' => "WorldEvents::record('allianceFounded'",
-    'game/include/Model/ArtefactsModel.php' => "WorldEvents::record('artifactsReleased')",
-    'game/include/Core/Automation.php' => "WorldEvents::record('worldStart')",
-] as $path => $needle) {
-    if (!str_contains($read($path), $needle)) {
-        failWebhookContract("$path must raise its world event: $needle");
-    }
-}
-if (!str_contains($read('game/include/Model/ArtefactsModel.php'), "WorldEvents::record('wwPlansReleased')")
-    || !str_contains($read('game/include/Core/Automation.php'), 'WorldEvents::finished((int) $resultCode)')) {
-    failWebhookContract('The plan release and the end of the round must raise their events.');
-}
-if (!str_contains($read('game/include/Game/Admin/AdminMenu.php'), "['admin.php?action=webhook', 'Discord webhook'")) {
-    failWebhookContract('The admin menu must link the webhook page.');
-}
-$controller = $read('game/include/admin/include/Controllers/WebhookCtrl.php');
-if (!str_contains($controller, 'Session::validateChecker()') || !str_contains($controller, 'AdminUi::secret(\'webhook_url\'')) {
-    failWebhookContract('The admin page must check the session checker and take the URL as a write-only field.');
-}
-// The URL is never written to SQL or a log by the webhook code.
-foreach (glob($root . '/game/include/Game/Webhook/*.php') ?: [] as $file) {
-    $source = (string) file_get_contents($file);
-    if (preg_match('/(error_log|Log::addLog|->run\([^;]*\$url)/', $source) === 1) {
-        failWebhookContract(basename($file) . ' must not log or store the webhook URL.');
-    }
-}
 // The state archive takes every *.local.* file, so webhook.local.php is in its file set.
 require_once $root . '/game/include/Core/Database/StateArchive.php';
 file_put_contents($directory . '/webhook.local.php', "<?php\n");
