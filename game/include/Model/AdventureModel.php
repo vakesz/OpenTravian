@@ -83,13 +83,8 @@ class AdventureModel
             }
 
             $toGrant = (int)min(max(0, $entitled - $totalAdventures), 1);
-            $openCount = (int)$db->fetchScalar("SELECT COUNT(id) FROM adventure WHERE end=0 AND uid={$uid}");
 
             $db->query("UPDATE users SET last_adventure_time={$now} WHERE id={$uid}");
-
-            if ($openCount > 15) {
-                continue;
-            }
 
             $adventureId = $totalAdventures;
             while ($toGrant > 0) {

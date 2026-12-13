@@ -118,10 +118,10 @@ CREATE TABLE `goldProducts` (
 INSERT INTO `goldProducts` (`goldProductId`, `goldProductName`, `goldProductGold`, `goldProductPrice`, `goldProductImageName`, `goldProductHasOffer`, `isBestSeller`, `isBestValue`, `isActive`) VALUES
 (1, 'Package A', 36, 1.99, 'package1.png', 0, 0, 0, 0),
 (2, 'Package B', 114, 4.99, 'package2.png', 0, 0, 0, 0),
-(3, 'Package C', 280, 9.99, 'package3.png', 0, 0, 0, 0),
-(4, 'Package D', 680, 19.99, 'package4.png', 0, 1, 0, 0),
-(5, 'Package E', 1815, 49.99, 'package5.png', 0, 0, 0, 0),
-(6, 'Package F', 3750, 99.99, 'package6.png', 0, 0, 1, 0);
+(3, 'Package C', 280, 9.99, 'package3.png', 0, 1, 0, 0),
+(4, 'Package D', 680, 19.99, 'package4.png', 0, 0, 0, 0),
+(5, 'Package E', 1815, 49.99, 'package5.png', 0, 0, 1, 0),
+(6, 'Package F', 3750, 99.99, 'package6.png', 0, 0, 0, 0);
 
 -- --------------------------------------------------------
 
