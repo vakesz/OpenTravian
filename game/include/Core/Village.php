@@ -1119,7 +1119,7 @@ class Village
     /**
      * What cancelling the queued construction of `$itemId` to `$level` gives back: the cost of the previous level (the
      * full cost for level 1), never more than the order was charged. The abort dialog shows the share as the
-     * wood cost ratio rounded down. See docs/development.md, Local differences (cancelling construction refunds).
+     * wood cost ratio rounded down. See docs/development.md, Local differences (World speed).
      *
      * @return array{percent:int, amounts:list<int>}
      */
