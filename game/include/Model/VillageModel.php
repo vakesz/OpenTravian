@@ -103,7 +103,15 @@ class VillageModel
                 } else {
                     $db->query("DELETE FROM enforcement WHERE id={$row['id']}");
                 }
-                //TODO: update upkeep
+                // Enforcement upkeep is charged to the host village (to_kid, or its
+                // owner village when the troops are stationed on an oasis).
+                $hostKid = (int) $row['to_kid'];
+                $oasisDid = (int) ($db->fetchScalar("SELECT did FROM odata WHERE kid={$hostKid}") ?: 0);
+                if ($oasisDid > 0) {
+                    $hostKid = $oasisDid;
+                }
+                ResourcesHelper::updateVillageResources($hostKid, true);
+                ResourcesHelper::updateVillageUpkeep(-1, $hostKid);
             }
             $result = $db->query("SELECT t.* FROM trapped t, vdata v WHERE t.kid=v.kid AND v.owner={$uid}");
             while ($row = $result->fetch_assoc()) {
@@ -119,7 +127,9 @@ class VillageModel
                 } else {
                     $db->query("DELETE FROM trapped WHERE id={$row['id']}");
                 }
-                //TODO: update upkeep
+                // Trapped troops eat at the village holding them (kid).
+                ResourcesHelper::updateVillageResources((int) $row['kid'], true);
+                ResourcesHelper::updateVillageUpkeep(-1, (int) $row['kid']);
             }
         }
         if (($punishBuildings + $punishResourcesBuildings) > 0) {

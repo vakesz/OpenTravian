@@ -74,7 +74,6 @@ dev/phpstan/run.sh game                # one target (game, api or tests); PHPSTA
 
 Contract tests check these rules.
 
-- Documented local difference (village center, Harbor): the level badge sits on the sprite roof, and its slot stacks above the wall slot so the whole sprite is clickable. That placement is one rule in `lang/overrides.css`. The pack draws the sprite once under `.behindContent .harbour`.
 - Video rewards are intentionally absent. Daily quests award 25, 50, 75, and 100 points, and the other quests add up to 100 points, with no Watch-video control and no video-bonus path (adventure duration and danger, resource production boost, build, smithy and academy speed-ups, daily video quests, and the build `vft` token).
 - **Train maximum**, on every unit row of a troop building, queues the whole affordable amount and charges it like a typed order. It exists only while the `speedShortcuts` world rule is on.
 - **Smithy gold max.** **Upgrade to max level** (default 20 gold, `smithyMaxLevelGold`) sets that unit's smithy level to 20 and clears its queued research. **Upgrade all to max level** (default 100 gold, `smithyUpgradeAllToMaxGold`) does the same for every unit. Both charge gold only. Prices and behaviour are in [Speed-world shortcuts](#local-differences).
