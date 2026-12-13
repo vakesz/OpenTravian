@@ -1,6 +1,6 @@
 # OpenTravian
 
-OpenTravian is a self-hosted game world ([website and screenshots](https://vakesz.github.io/OpenTravian/)). `game/` is the runtime, `assets/gpack/travian/mainPage/` is the game pack, and the images are published multi-arch (amd64 and arm64) containers.
+OpenTravian is a self-hosted game world. `game/` is the runtime, `assets/gpack/travian/mainPage/` is the game pack, and the images are published multi-arch (amd64 and arm64) containers.
 
 ## Play alone on your own computer
 
@@ -86,7 +86,5 @@ OpenTravian is an independent project and is not affiliated with, endorsed by or
 | [Troubleshooting](docs/troubleshooting.md) | Ports, permissions, arm64, OrbStack, io_uring, certificate warnings |
 | [Development](docs/development.md) | Dev stack, checks, client tests, static analysis |
 | [Translations](docs/translations.md) | Exporting a locale to CSV or PO, importing edits into its hand catalogue, and how that meets the generator |
-| [World speed](docs/world-speed.md) | The speed profile |
 | [Architecture](docs/architecture.md) | Services, volumes and how the installer is shared |
 | [Tools](tools/README.md) | Operator CLIs and quarantined-task recovery |
-| [Contributing](docs/development.md) | Contributor rules and local differences |
