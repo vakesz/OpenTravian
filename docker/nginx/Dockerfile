@@ -28,6 +28,9 @@ RUN npm ci --ignore-scripts
 COPY docker/assets/build.mjs docker/assets/optimize-images.sh docker/assets/compress.sh ./
 COPY assets/gpack/ /out/gpack/
 COPY game/deployment/public/ /out/public/
+# assets/gpack binaries are Git LFS objects; fail loudly instead of pointing
+# the image tools at pointer files from a checkout made without git-lfs.
+RUN ! grep -rq "version https://git-lfs.github.com/spec/v1" /out/gpack/
 RUN node build.mjs /out && sh optimize-images.sh /out && sh compress.sh /out
 
 FROM nginx:stable-alpine@sha256:0e52bd054126cdc040b1276c0af347aeb02a41b9cfe305d6094767ac30e97949

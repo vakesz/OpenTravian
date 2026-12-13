@@ -9,6 +9,7 @@
 | CPU | linux/amd64 or linux/arm64 | Published images are multi-arch (Apple Silicon needs no emulation) |
 | Memory | 2 GB free for Docker | MariaDB's buffer pool defaults to 256 MiB. Redis caps its cache at 200 MiB |
 | Free ports | 8080 (local) or 80 and 443 (with `compose.tls.yaml`) | `APP_PORT` changes the local port |
+| Git LFS | any recent | Run `git lfs install` before cloning; the game-pack images in `assets/` are LFS objects |
 
 ## Quick start
 

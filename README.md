@@ -15,6 +15,8 @@ This sets up a private world that only your computer can reach, with you as its 
    cd OpenTravian
    ```
 
+   Install Git LFS (`git lfs install`) before cloning: the game images are stored with it, so a plain clone would leave small text placeholder files instead of the pictures.
+
 3. **Create the settings file.** This writes a file named `.env` with generated secrets:
 
    ```sh

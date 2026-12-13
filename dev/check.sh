@@ -31,6 +31,13 @@ done
 # the production configuration. Set explicitly so the result never depends on .env.
 export COMPOSE_FILE="${COMPOSE_FILE:-compose.yaml:compose.dev.yaml}"
 
+# assets/ binaries are Git LFS objects; the bind-mounted checkout must hold the
+# real files, not pointers from a clone made without git-lfs.
+if grep -rq "version https://git-lfs.github.com/spec/v1" assets/ 2>/dev/null; then
+    echo "dev/check.sh: assets/ contains Git LFS pointer files; run 'git lfs pull' first." >&2
+    exit 2
+fi
+
 if [ -z "$(docker compose ps --status running -q php 2>/dev/null)" ]; then
     echo "dev/check.sh: Docker or the dev stack is not running (docker compose up -d; first install: dev/install-world.sh). To skip a commit hook: git commit --no-verify." >&2
     exit 2

@@ -87,6 +87,9 @@ ARG TRAVIAN_VERSION=
 RUN if [ -n "$TRAVIAN_VERSION" ]; then printf '%s\n' "$TRAVIAN_VERSION" > /travian/VERSION; fi
 COPY --chown=www-data:www-data game/ /travian/game/
 COPY --chown=www-data:www-data assets/ /travian/assets/
+# assets/ binaries are Git LFS objects; fail loudly instead of shipping pointer
+# files when the build context comes from a checkout made without git-lfs.
+RUN ! grep -rq "version https://git-lfs.github.com/spec/v1" /travian/assets/
 COPY --chown=www-data:www-data database/ /travian/database/
 COPY --chown=www-data:www-data services/ /travian/services/
 COPY --chown=www-data:www-data tools/ /travian/tools/

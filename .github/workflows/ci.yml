@@ -41,6 +41,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # The production images COPY assets/; without LFS the build context
+          # holds pointer files instead of the images themselves.
+          lfs: true
 
       # Compose needs the required variables to read the files; the values are not used.
       - name: Write .env
@@ -66,6 +69,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # The dev stack bind-mounts the checkout; without LFS the gpack
+          # contracts and client tests would read pointer files.
+          lfs: true
 
       # No repository secrets. bootstrap-env.sh generates every required value for
       # this run, including REDIS_PASSWORD, and selects the dev Compose layer.
