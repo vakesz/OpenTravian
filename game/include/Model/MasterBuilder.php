@@ -223,6 +223,13 @@ class MasterBuilder
         }
         if ($update) {
             ResourcesHelper::updateVillageResources($kid, $simple);
+            // The accrual above rewrote stock and production rates; re-read the row so the commence ETA
+            // below is computed from the same figures the game settled resources with, not the stale snapshot.
+            $village = $db->query("SELECT capital, upkeep, isWW, pop, owner, kid, wood, woodp, clay, clayp, iron, ironp, crop, cropp, maxstore, maxcrop, lastmupdate FROM vdata WHERE kid=$kid");
+            if (!$village->num_rows) {
+                return false;
+            }
+            $village = $village->fetch_assoc();
         }
         $player = $player->fetch_assoc();
         $buildings = $this->sortBuildings($kid);
@@ -345,30 +352,56 @@ class MasterBuilder
      */
     private function calcualteAvailable(array $data, array $costs): float
     {
-        //TODO: i don't know how they calculate minus crop in master builder but no problem we set to update every day
-        // resources are not valid! calculate resources until end of plus and again further!
-        $timeNeeded = 0;
-        $cur_res = [(float) $data['wood'], (float) $data['clay'], (float) $data['iron'], (float) $data['crop']];
-        $cur_prod = [
+        $curRes = [(float) $data['wood'], (float) $data['clay'], (float) $data['iron'], (float) $data['crop']];
+        // Net crop: population and troops eat from the gross production — the same figure
+        // ResourcesHelper::updateVillageResources and Starvation accrue crop with.
+        $curProd = [
             (float) $data['woodp'],
             (float) $data['clayp'],
             (float) $data['ironp'],
-            // Net crop: population and troops eat from the gross production.
             (float) $data['cropp'] - (float) $data['pop'] - (float) $data['upkeep'],
         ];
+        $caps = [(float) $data['maxstore'], (float) $data['maxstore'], (float) $data['maxstore'], (float) $data['maxcrop']];
+
+        return self::resourcesEtaSeconds($curRes, $costs, $curProd, $caps);
+    }
+
+    /** Horizon used when a cost cannot be reached at the current rates; updateCommence clamps commence to it. */
+    public const UNREACHABLE_ETA_SECONDS = 100 * Time::DAY;
+
+    /**
+     * Seconds until every cost is covered by stock plus production at the given hourly rates.
+     *
+     * A deficient resource whose rate is not positive (minus crop: cropp − pop − upkeep ≤ 0) never reaches
+     * its cost at current rates, and neither does a cost above the storage cap; both return
+     * UNREACHABLE_ETA_SECONDS instead of a guessed finite delay. Starvation may later kill troops and lift
+     * upkeep, but that path depends on troop rows beyond this vdata snapshot, so it is not modelled here —
+     * process() re-checks actual resources before starting a build, so no build can start early on this ETA.
+     *
+     * @param array<int, int|float> $stock current wood/clay/iron/crop
+     * @param array<int, int|float> $costs wood/clay/iron/crop costs
+     * @param array<int, int|float> $perHour hourly production (net for crop)
+     * @param array<int, int|float> $caps storage caps per resource; a non-positive cap means uncapped
+     */
+    public static function resourcesEtaSeconds(array $stock, array $costs, array $perHour, array $caps = []): int
+    {
+        $eta = 0;
         for ($i = 0; $i < 4; ++$i) {
-            if (floor($cur_res[$i]) < $costs[$i]) {
-                if ($cur_prod[$i] <= 0) {
-                    $neededTime = Time::DAY;
-                } else {
-                    $neededTime = ($costs[$i] - floor($cur_res[$i])) / $cur_prod[$i] * Time::HOUR_MS;
-                }
-                if ($neededTime > $timeNeeded) {
-                    $timeNeeded = $neededTime;
-                }
+            $cost = $costs[$i] ?? 0;
+            if ($cost <= floor((float)($stock[$i] ?? 0))) {
+                continue;
             }
+            $cap = (float)($caps[$i] ?? 0);
+            $rate = (float)($perHour[$i] ?? 0);
+            if ($cap > 0 && $cost > $cap) {
+                return self::UNREACHABLE_ETA_SECONDS;
+            }
+            if ($rate <= 0.0) {
+                return self::UNREACHABLE_ETA_SECONDS;
+            }
+            $eta = max($eta, (int) floor(($cost - floor((float)($stock[$i] ?? 0))) / $rate * Time::HOUR));
         }
 
-        return floor($timeNeeded / Time::SECOND_MS);
+        return $eta;
     }
 }
