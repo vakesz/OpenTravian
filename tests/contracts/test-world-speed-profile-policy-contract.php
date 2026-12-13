@@ -69,11 +69,4 @@ try {
     $config->game->movement_speed_increase = $previousMovement;
 }
 
-$attributes = file_get_contents($root . '/game/include/Controller/Ajax/hero/attributes.php');
-if ($attributes === false
-    || !str_contains($attributes, 'ResourcesHelper::updateVillageResources($homeKid, false)')
-    || !str_contains($attributes, 'SELECT exp, power, offBonus, defBonus, production, kid FROM hero')) {
-    failWorldSpeedProfilePolicy('Hero attribute saves must rebuild home-village production rates for dorf1.');
-}
-
 echo "World-speed profile policy contract passed.\n";

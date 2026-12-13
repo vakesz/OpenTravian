@@ -92,11 +92,6 @@ class ForumModel
         DB::getInstance()->run("UPDATE forum_topic SET $flag=? WHERE id=?", [$value, (int) $id]);
     }
 
-    /**
-     * @param int|string $id post id
-     * @param int|string $uid player id who edits the post
-     * @param mixed $post new post text
-     */
     public function editPost(int|string $id, int|string $uid, mixed $post): false|null
     {
         $id = $this->positiveInteger($id);
@@ -131,18 +126,6 @@ class ForumModel
         $db->query("DELETE FROM forum_edit WHERE postId=$pid");
     }
 
-    /**
-     * @param int|string $uid user id of the first post in the topic
-     * @param int|string $aid alliance the topic belongs to
-     * @param int|string $forumId forum the topic goes to
-     * @param mixed $thread short description of the topic
-     * @param mixed $text text of the first post
-     * @param mixed $umfrage_thema survey name; when not empty the topic carries a survey
-     * @param mixed $options survey options
-     * @param mixed $ends time the survey ends
-     *
-     * @return int|false the topic id
-     */
     public function addTopic(int|string $uid, int|string $aid, int|string $forumId, mixed $thread, mixed $text, mixed $umfrage_thema, mixed $options, mixed $ends): int|false
     {
         $db = DB::getInstance();
@@ -153,7 +136,6 @@ class ForumModel
             return false;
         }
         $ends = is_scalar($ends) ? (int) $ends : 0;
-        //getting forum for area option.(if it's closed forum this topic is also closed)
         $area = $this->fetchRow("SELECT area FROM forum_forums WHERE id=$forumId AND aid=$aid")['area'] ?? null;
         if ($area === null) {
             return false;
@@ -164,7 +146,6 @@ class ForumModel
             [$forumId, $thread, $closed, time(), $umfrage_thema, $ends]
         );
         $topicId = (int) $db->lastInsertId();
-        //adding options on the survey.
         if (!empty($umfrage_thema) && is_array($options)) {
             foreach ($options as $option) {
                 if (empty($option)) {
@@ -193,14 +174,6 @@ class ForumModel
         return null;
     }
 
-    /**
-     * @param int|string $uid player who sends the post
-     * @param int|string $aid alliance of the current session
-     * @param int|string $forumId forum the post belongs to
-     * @param int|string $topicId topic the post goes to
-     * @param string $post post message
-     * @param bool $isAdmin admins may post in closed topics of their own alliance
-     */
     public function addPost(int|string $uid, int|string $aid, int|string $forumId, int|string $topicId, string $post, bool $isSitter = false, bool $isAdmin = false): false|null
     {
         $uid = (int) $uid;
@@ -210,7 +183,6 @@ class ForumModel
         if (!$aid) {
             return false;
         } //how you will access here i don't know but you can't.
-        //checking for closed forum.
         $forum = $this->fetchRow("SELECT aid, area, sitter FROM forum_forums WHERE id=$forumId");
         if ($forum === null) {
             return false;
@@ -220,18 +192,15 @@ class ForumModel
         } //this forum is not allowed for sitter to post in.
         $isAdmin = $isAdmin && (int) $forum['aid'] === $aid; //check whether it's own alliance or not! maybe we are admin for other alliances!
         if ((int) $forum['area'] === 1 && (int) $forum['aid'] !== $aid && !$this->isForumShownForAlliance($forumId, (int) $forum['aid'], $aid)) {
-            //conf forum.
             return false;
         }
         $topic = $this->fetchRow("SELECT close FROM forum_topic WHERE id=$topicId");
         if ($topic === null) {
             return false;
         } //topic not found.
-        //maybe the topic is closed.
         if (!$isAdmin && $topic['close'] && (!in_array((int) $forum['area'], [1, 3], true) || !$this->isTopicOpenedForUser($forumId, $uid))) {
             return false;
         }
-        //all done ....
         DB::getInstance()->run(
             'INSERT INTO forum_post (aid, uid, forumId, topicId, post, time, deleted) VALUES (?, ?, ?, ?, ?, ?, 0)',
             [$aid, $uid, $forumId, $topicId, $post, time()]
@@ -250,13 +219,11 @@ class ForumModel
         $aid2 = (int) $aid2;
         $db = DB::getInstance();
         if ($aid1 === 0) {
-            //get alliance ID from forum.
             $aid1 = (int) $db->fetchScalar("SELECT aid FROM forum_forums WHERE id=$forumId");
             if (!$aid1) {
                 return false;
             }
         }
-        //check for alliances.
         if (0 < (int) $db->fetchScalar("SELECT COUNT(id) FROM diplomacy WHERE ((aid1=$aid1 AND aid2=$aid2) OR (aid1=$aid2 AND aid2=$aid1)) AND accepted=1")) {
             return true;
         }
@@ -431,9 +398,6 @@ class ForumModel
         return $assoc;
     }
 
-    /**
-     * @param mixed $row topic row
-     */
     public function editTopic(mixed $row, int|string $aid, mixed $name, int|string $fid): false|null
     {
         if (!is_array($row) || !is_string($name)) {
@@ -458,10 +422,8 @@ class ForumModel
         $aid1 = (int) $aid1;
         $aid2 = (int) $aid2;
         $db = DB::getInstance();
-        //always we have public forum.
         $total = (int) $db->fetchScalar("SELECT COUNT(id) FROM forum_forums WHERE aid=$aid1 AND area=0");
         if ($aid2 > 0 && $aid1 === $aid2) {
-            //other my alliance forums.
             $total += (int) $db->fetchScalar("SELECT COUNT(id) FROM forum_forums WHERE aid=$aid1 AND (area>0)");
         } else {
             $find = $db->query("SELECT id, aid FROM forum_forums WHERE aid=$aid1 AND area=1");
@@ -520,10 +482,8 @@ class ForumModel
         );
         $forumId = (int) $db->lastInsertId();
         if ($area === 1) {
-            //conf forum
             $this->addAllowedAlliances($forumId, $allys_by_id, $allys_by_name);
         } elseif ($area === 3) {
-            //closed forum
             $this->addAllowedUsers($forumId, $users_by_id, $users_by_name);
         }
 
@@ -644,20 +604,17 @@ class ForumModel
     {
         $id = (int) $id;
         $db = DB::getInstance();
-        //getting forumId from topic to validate alliances.
         $topic = $this->fetchRow("SELECT forumId FROM forum_topic WHERE id=$id");
         if ($topic === null) {
             return false;
         } //no topic found!
         $forumId = (int) $topic['forumId'];
-        //getting parent forum alliance Id
         $forum = $this->fetchRow("SELECT aid FROM forum_forums WHERE id=$forumId");
         if ($forum === null || (int) $aid !== (int) $forum['aid']) {
             return false;
         } //no forum found, or the alliances don't match!
         $db->query("DELETE FROM forum_options WHERE topicId=$id");
         $db->query("DELETE FROM forum_vote WHERE topicId=$id");
-        //getting posts to delete edits.
         $find = $db->query("SELECT id FROM forum_post WHERE topicId=$id");
         while ($find && ($row = $find->fetch_assoc())) {
             $db->query('DELETE FROM forum_edit WHERE postId=' . (int) $row['id']);
@@ -730,8 +687,6 @@ class ForumModel
 
     /**
      * Moves a forum one position up (+1) or down (-1) within its area.
-     *
-     * @param int|string $aid alliance of the current session
      */
     public function changeForumPosition(int|string $aid, int|string $forumId, int|string $pos): void
     {

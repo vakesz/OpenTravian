@@ -43,7 +43,10 @@ $figure = static function ($value): string {
     $heroCrop = $vars['heroProd'][3];
     $plusGain = round(($totalProd + $totalBonus + $heroCrop) / 4);
     $consumption = Village::getInstance()->getPop() + $loadingCrop;
-    $interimBalance = $totalProd + $totalBonus - $consumption + $heroCrop + ($vars['bonusPlus'][3] ? $plusGain : 0);
+    $compensationPercent = (int)($vars['compensationBonusPercent'] ?? 0);
+    $interimBeforeCompensation = $totalProd + $totalBonus - $consumption + $heroCrop + ($vars['bonusPlus'][3] ? $plusGain : 0);
+    $compensationAmount = (int)round($interimBeforeCompensation * $compensationPercent / 100);
+    $interimBalance = $interimBeforeCompensation + $compensationAmount;
     $interimBalanceWithBoost = $totalProd + $totalBonus - $consumption + $heroCrop + $plusGain;
     ?>
     <div class="balanceCropBalancePart">
@@ -74,8 +77,8 @@ $figure = static function ($value): string {
                 <td class="numberCell"><?= $figure($plusGain); ?></td>
             </tr>
             <tr class="bold">
-                <td class="bold">&#x202d;&#x202d;0&#x202c;%&#x202c; <?= T("productionOverview", "compensation_bonus"); ?></td>
-                <td class="numberCell"><?= $figure(0); ?></td>
+                <td class="bold">&#x202d;&#x202d;<?= $compensationPercent; ?>&#x202c;%&#x202c; <?= T("productionOverview", "compensation_bonus"); ?></td>
+                <td class="numberCell"><?= $figure($compensationAmount); ?></td>
             </tr>
             <tr class="subtotal">
                 <td class="bold"><?= T("productionOverview", "interim_balance"); ?> =</td>

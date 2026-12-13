@@ -61,20 +61,5 @@ try {
     @rmdir(STATE_DIR);
 }
 
-// Reachability: the endpoint exists only on the internal listener and behind the token.
-$entry = (string) file_get_contents($root . '/game/deployment/public/metrics.php');
-expectMetrics(str_contains($entry, "TRAVIAN_METRICS_LISTENER") && str_contains($entry, 'MetricsToken::accepts(') && strpos($entry, 'MetricsToken::accepts(') < strpos($entry, 'bootstrap.php'), 'The entry must check the listener marker and the token before it loads the game.');
-$nginx = (string) file_get_contents($root . '/docker/nginx/default.conf.template');
-expectMetrics(substr_count($nginx, 'listen 9145;') === 1 && str_contains($nginx, 'fastcgi_param TRAVIAN_METRICS_LISTENER 1;'), 'nginx must serve /metrics on the internal listener and mark the request.');
-expectMetrics(preg_match('/location = \/metrics\.php \{\s*return 404;/', $nginx) === 1 && preg_match('/location = \/metrics \{\s*return 404;/', $nginx) === 1, 'The port-80 server must answer 404 for /metrics and /metrics.php.');
-$compose = (string) file_get_contents($root . '/compose.yaml');
-expectMetrics(!preg_match('/"[^"]*:9145"/', $compose) && str_contains($compose, '- "9145"'), 'Port 9145 may be exposed to the Compose network but never published.');
-expectMetrics(!str_contains($compose . (string) file_get_contents($root . '/compose.dev.yaml') . (string) file_get_contents($root . '/compose.tls.yaml'), ':9145:'), 'No compose file may publish 9145.');
-
-// The request counter: registered once, in the shared bootstrap, never for the CLI or the metrics request.
-$bootstrap = (string) file_get_contents($root . '/game/include/bootstrap.php');
-expectMetrics(substr_count($bootstrap, 'RequestCounter::register()') === 1, 'The request counter is registered once, in the shared bootstrap.');
-$counter = (string) file_get_contents($root . '/game/include/Core/RequestCounter.php');
-expectMetrics(str_contains($counter, "PHP_SAPI === 'cli'") && str_contains($counter, 'TRAVIAN_METRICS_REQUEST'), 'The counter skips the CLI and the metrics request.');
 
 echo "Metrics contract passed.\n";

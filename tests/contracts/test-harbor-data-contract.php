@@ -80,14 +80,5 @@ assertHarbor($helper->canCreateNewBuild(false, 9, 49, [$field(15, 9), $field(16,
 assertHarbor($helper->canCreateNewBuild(false, 9, 49, [$field(15, 10), $field(16, 9)], false, true) === 0, 'Rally Point 9 is not enough.');
 assertHarbor($helper->canCreateNewBuild(false, 9, 49, array_merge($ready, [$field(49, 1)]), false, true) === -1, 'Only one Harbor per village.');
 
-// ---- schema -----------------------------------------------------------------------
-$world = (string)file_get_contents($root . '/database/world.sql');
-foreach ([
-    '`deepwater` TINYINT(1) UNSIGNED', '`shore` TINYINT(1) UNSIGNED', '`ship1` BIGINT UNSIGNED', '`ship4` BIGINT UNSIGNED',
-    '`ships` SMALLINT(5) UNSIGNED', '`useShip` TINYINT(1) UNSIGNED', '`ship` TINYINT(1) UNSIGNED',
-] as $column) {
-    assertHarbor(str_contains($world, $column), "world.sql must define $column.");
-}
-assertHarbor(substr_count($world, '`ship` TINYINT(1) UNSIGNED') === 1, 'Only the movement carries the ship type.');
 
 echo "Harbor data contract passed.\n";

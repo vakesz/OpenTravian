@@ -265,7 +265,6 @@ final class WorldSpeedProfile
         return [max($scaled, $floor), max($scaled, $floor)];
     }
 
-    /** Basic protection plus the one optional extension, in seconds. */
     public static function protectionTime(int $speed): int
     {
         [$basic, $extend] = self::protectionParts($speed);
@@ -397,9 +396,6 @@ final class WorldSpeedProfile
         return (int)ceil($speed / ($instantFinish ? 30 : 50));
     }
 
-    /**
-     * New-village Natar attacks must never arrive sooner than ten minutes.
-     */
     public static function natarNewVillageTravelTime(int $speed): float
     {
         return max(24 * Time::HOUR / self::speed($speed), 10 * Time::MINUTE);

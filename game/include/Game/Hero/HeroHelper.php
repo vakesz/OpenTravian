@@ -8,22 +8,12 @@ use Game\Tribes;
 
 class HeroHelper extends HeroItems
 {
-    /**
-     * @param mixed $race
-     * @param mixed $points
-     * @param mixed $rightHand
-     * @param mixed $leftHand
-     * @param mixed $body
-     * @return (array<mixed>|float|int)
-     */
     public function calcTotalPower($race, $points, $rightHand, $leftHand, $body)
     {
         return $this->calcPower($race, $points) + $this->calcItemPower($rightHand, $leftHand, $body);
     }
 
     /**
-     * @param mixed $race
-     * @param mixed $points
      * @return (float|int)
      */
     public function calcPower($race, $points)
@@ -32,9 +22,6 @@ class HeroHelper extends HeroItems
     }
 
     /**
-     * @param mixed $rightHand
-     * @param mixed $leftHand
-     * @param mixed $body
      * @return (float|int)
      */
     public function calcItemPower($rightHand, $leftHand, $body)
@@ -75,31 +62,16 @@ class HeroHelper extends HeroItems
         return (array)$db->query("SELECT * FROM items WHERE proc=1 AND id={$id}")->fetch_assoc();
     }
 
-    //offBonus
-    /**
-     * @param mixed $points
-     */
     public function calcOffBonus($points): float
     {
         return $points * 0.2;
     }
 
-    //defBonus
-    /**
-     * @param mixed $points
-     */
     public function calcDefBonus($points): float
     {
         return $points * 0.2;
     }
-//health
     //health
-    /**
-     * @param mixed $helment
-     * @param mixed $body
-     * @param mixed $shoes
-     * @return (array<mixed>|float|int)
-     */
     public function calcTotalHealth($helment, $body, $shoes)
     {
         return $this->calcHealth() + $this->calcItemHealth($helment, $body, $shoes);
@@ -111,9 +83,6 @@ class HeroHelper extends HeroItems
     }
 
     /**
-     * @param mixed $helmet
-     * @param mixed $body
-     * @param mixed $shoes
      * @return (float|int)
      */
     public function calcItemHealth($helmet, $body, $shoes)
@@ -141,8 +110,6 @@ class HeroHelper extends HeroItems
 
     /**
      * @return int|float damage reduction in percent
-     *
-     * @param mixed $body
      */
     public function calcResist($body)
     {
@@ -163,8 +130,6 @@ class HeroHelper extends HeroItems
 
     /**
      * @return array{num: int|float, eff: int|float}
-     *
-     * @param mixed $bag
      */
     public function getBandages($bag)
     {
@@ -199,9 +164,6 @@ class HeroHelper extends HeroItems
         return 0;
     }
 
-    /**
-     * @param mixed $bag
-     */
     public function getCages($bag): int
     {
         $bag = $this->procInput($bag);
@@ -211,23 +173,11 @@ class HeroHelper extends HeroItems
         return 0;
     }
 
-    //speed
-    /**
-     * @param mixed $race
-     * @param mixed $horse
-     * @param mixed $shoes
-     * @return (array<mixed>|float|int)
-     */
     public function calcTotalSpeed($race, $horse, $shoes)
     {
         return $this->calcSpeed($race, $horse) + $this->calcItemSpeed($horse, $shoes);
     }
 
-    /**
-     * @param mixed $race
-     * @param mixed $horse
-     * @return mixed
-     */
     public function calcSpeed($race, $horse)
     {
         $horse = $this->procInput($horse);
@@ -250,9 +200,6 @@ class HeroHelper extends HeroItems
      * travels without infantry. The shared speed calculator applies this to
      * the army's final limiting speed rather than to the hero alone.
      *
-     * @param mixed $race
-     * @param mixed $horse
-     * @param mixed $cavalryOnly
      * @return float|int
      */
     public function getHunnicMountedArmySpeedBonus($race, $horse, $cavalryOnly)
@@ -269,11 +216,6 @@ class HeroHelper extends HeroItems
         return 3 * max(1, (float)getGame('movement_speed_increase'));
     }
 
-    /**
-     * @param mixed $horse
-     * @param mixed $shoes
-     * @return mixed
-     */
     public function calcItemSpeed($horse, $shoes)
     {
         $horse = $this->procInput($horse);
@@ -289,9 +231,7 @@ class HeroHelper extends HeroItems
         return 0;
     }
 
-    //train speed
     /**
-     * @param mixed $helmet
      * @return list<(float|int)>
      */
     public function calcTrainEffect($helmet)
@@ -311,11 +251,6 @@ class HeroHelper extends HeroItems
         return $h;
     }
 
-    //cp
-    /**
-     * @param mixed $helmet
-     * @return mixed
-     */
     public function calcMoreCulturePoints($helmet)
     {
         $helmet = $this->procInput($helmet);
@@ -328,11 +263,8 @@ class HeroHelper extends HeroItems
         return 0;
     }
 
-    //exp
     /**
      * @return int|float
-     *
-     * @param mixed $helmet
      */
     public function calcMoreExp($helmet)
     {

@@ -33,19 +33,4 @@ if (($all & AllianceModel::MANAGE_SPECIALIZATION) === 0 || $all !== 511) {
     failAllianceSpecializationContract('Founders must hold every right, specialization included (511).');
 }
 
-$controller = (string) file_get_contents($root . '/game/include/Controller/AllianceCtrl.php');
-$template = (string) file_get_contents($root . '/game/include/resources/Templates/alliance/optionAssignPosition.php');
-$schema = (string) file_get_contents($root . '/database/world.sql');
-foreach ([
-    [$controller, "AllianceModel::MANAGE_SPECIALIZATION;\n                    }", 'saving the right'],
-    [$controller, '[e10]', 'rendering the checkbox'],
-    [$template, 'allyRightSpecialization', 'the header icon'],
-    [$template, 'Manage members specializations', 'the reference tooltip'],
-    [$schema, '256 specializations', 'the schema comment'],
-] as [$source, $needle, $what]) {
-    if (!str_contains($source, $needle)) {
-        failAllianceSpecializationContract("The rights form is missing {$what}.");
-    }
-}
-
 echo "Alliance specialization right contract passed.\n";

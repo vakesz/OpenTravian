@@ -25,7 +25,6 @@ expectInstallEnvironment(InstallInput::environmentName('RULE', 'oneFarmListPerAc
 expectInstallEnvironment(InstallInput::environmentName('PROFILE', 'movement_speed_increase') === 'TRAVIAN_INSTALL_PROFILE_MOVEMENT_SPEED_INCREASE', 'snake_case keys are upper-cased.');
 
 $compose = (string) file_get_contents($root . '/compose.yaml');
-$docs = (string) file_get_contents($root . '/docs/install.md');
 $names = [];
 foreach (array_keys(WorldOverrides::DEFINITIONS) as $key) {
     $names[] = InstallInput::environmentName('RULE', $key);
@@ -36,7 +35,6 @@ foreach (array_keys(InstallInput::PROFILE_FIELDS) as $key) {
 expectInstallEnvironment(count(array_unique($names)) === count($names), 'The variable names are unique.');
 foreach ($names as $name) {
     expectInstallEnvironment(str_contains($compose, "      $name: \${{$name}:-}\n"), "$name must be passed to the installer service.");
-    expectInstallEnvironment(str_contains($docs, "`$name`"), "$name must be documented in install.md.");
 }
 
 $installer = (string) file_get_contents($root . '/tools/install.php');

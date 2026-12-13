@@ -3758,21 +3758,6 @@ div.messages.messagesWrite #message_container {
   place-items: center;
 }
 
-/* Local differences (docs/development.md, Local differences): the Harbor level badge sits on the
- * roof of the sprite instead of the 120x120 slot centre, and the Harbor slot stacks above
- * the wall slot (a40, z-index 42) so the whole sprite opens the Harbor. */
-#contentOuterContainer .village2 #villageContent .buildingSlot.a38.g49 {
-  z-index: 43;
-}
-#contentOuterContainer .village2 #villageContent .buildingSlot.a38.g49 .level {
-  left: 152px;
-  top: 105px;
-}
-body.rtl #contentOuterContainer .village2 #villageContent .buildingSlot.a38.g49 .level {
-  left: auto;
-  right: 152px;
-}
-
 /* Homepage public-route controls and local-only route panels. */
 .publicHomepage .homepageMenuButton,
 .publicHomepage .homepageLanguage,

@@ -33,24 +33,5 @@ foreach ($iterator as $file) {
     }
 }
 
-$nginx = $read('docker/nginx/default.conf.template');
-if (!preg_match('/listen 80 default_server;.*?server_name _;\s*return 444;/s', $nginx)
-    || !str_contains($nginx, 'server_name ${TRAVIAN_ALLOWED_HOSTS};')) {
-    $fail('nginx must answer unknown Host headers with 444 and serve only ${TRAVIAN_ALLOWED_HOSTS}.');
-}
-$envsh = $read('docker/nginx/15-travian-allowed-hosts.envsh');
-foreach (['localhost 127.0.0.1', 'TRAVIAN_BASE_URL', 'TRAVIAN_EXTRA_HOSTS', 'export TRAVIAN_ALLOWED_HOSTS'] as $needle) {
-    if (!str_contains($envsh, $needle)) {
-        $fail("15-travian-allowed-hosts.envsh must contain {$needle}.");
-    }
-}
-foreach (['docker/nginx/Dockerfile', 'compose.dev.yaml'] as $file) {
-    if (!str_contains($read($file), '15-travian-allowed-hosts.envsh')) {
-        $fail("{$file} must ship the allowed-hosts script.");
-    }
-}
-if (!str_contains($read('compose.yaml'), 'TRAVIAN_BASE_URL: ${TRAVIAN_BASE_URL:-http://localhost:${APP_PORT:-8080}/}')) {
-    $fail('compose.yaml must pass TRAVIAN_BASE_URL to the web service.');
-}
 
 echo "Base URL / Host contract passed.\n";

@@ -841,10 +841,10 @@
   FarmListPage.prototype.showMenu = function (key, list, abandoned) {
     var drop = this.nodes[list.id];
     var self = this;
-    var anchor, parent, html, appearance, entries, description;
+    var parent, html, appearance, entries, description;
     if (key.indexOf("sorting") === 0) {
       appearance = "sorting";
-      anchor = parent = drop.querySelector("th.lastRaid .sorting");
+      parent = drop.querySelector("th.lastRaid .sorting");
       description = this.L("sortBy");
       entries = SORT_MENU.map(function (entry) {
         var active = list.sortField === entry.field;
@@ -1315,7 +1315,6 @@
       bind();
     };
     var bind = function () {
-      var focused = document.activeElement && document.activeElement.name;
       handler = self.formHandler(form);
       form.querySelector('input[name="listName"]').addEventListener("input", function (event) {
         state.name = event.target.value;

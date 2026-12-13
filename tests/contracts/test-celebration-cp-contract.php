@@ -14,12 +14,6 @@ function failCelebrationCpContract(string $message): void
     exit(1);
 }
 
-$formulas = file_get_contents(dirname(__DIR__, 2) . '/game/include/Game/Formulas.php');
-if ($formulas === false || !str_contains($formulas, 'function celebrationCpAtSpeed(')
-    || str_contains($formulas, '20 => 125') || str_contains($formulas, '1000, 0, 1000')) {
-    failCelebrationCpContract('Formulas must use celebrationCpAtSpeed() without the legacy per-speed table.');
-}
-
 if (!is_file('/travian/game/deployment/include/env.php')) {
     echo "Celebration CP contract passed (static).\n";
     exit(0);

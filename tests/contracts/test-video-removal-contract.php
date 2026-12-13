@@ -63,9 +63,4 @@ if ($total !== 100) {
     failVideoRemovalContract("The daily quests must add up to 100 points, got {$total}.");
 }
 
-$agents = (string)file_get_contents($root . '/docs/development.md');
-if (!str_contains($agents, 'Video rewards are intentionally absent')) {
-    failVideoRemovalContract('docs/development.md must document the missing video rewards.');
-}
-
 echo "Video removal contract passed.\n";

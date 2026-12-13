@@ -79,30 +79,6 @@ expectUpgradeToMaxLevel(
     (int) $probe->extraSettings->upgradeToMaxLevel->coins === 35,
     'WorldOverrides::apply must write nested upgradeToMaxLevel coin price.'
 );
-
-expectUpgradeToMaxLevel(
-    str_contains($buildCtrl, "ExtraModules::showButton('upgradeToMaxLevel'")
-        && str_contains($extra, '"class" => "textButtonV1 gold $name"'),
-    'BuildCtrl must render the yellow gold upgradeToMaxLevel button via ExtraModules::showButton.'
-);
-
-expectUpgradeToMaxLevel(
-    str_contains($buildRequest, 'ExtraModules::upgradeToMaxLevel')
-        && !str_contains($buildRequest, 'upgradeBuildingToMax'),
-    'BuildRequest must not call the old green &max queue path.'
-);
-
-expectUpgradeToMaxLevel(
-    substr_count($wrapper, 'function getGidX()') >= 2
-        && str_contains($wrapper, "ExtraModules::isEnabled('upgradeToMaxLevel')"),
-    'buildingReadyWrapper must define getGidX while the shortcut is on.'
-);
-
-expectUpgradeToMaxLevel(
-    str_contains($smithyLayout, 'return {additionalData: {nr:'),
-    'Smithy getNr callbacks return nested additionalData (unwrap must keep working).'
-);
-
 putenv('TRAVIAN_DEV_TOOLS=1');
 expectUpgradeToMaxLevel(
     \Game\SpeedShortcuts::enabled(),

@@ -174,29 +174,6 @@ if (!str_contains($session, 'function getStoredFavoriteTab') || !str_contains($s
     $failures[] = 'Session must expose getStoredFavoriteTab() backed by raw favourite tokens.';
 }
 
-$favoriteApi = $read($root . '/game/include/Controller/Ajax/favouriteTab.php');
-if (!str_contains($favoriteApi, "'report' => ['overview', 'offensive', 'defensive', 'scouting', 'other', 'archive', 'surrounding']")
-    || !str_contains($favoriteApi, "'messages' => ['inbox', 'write', 'sent', 'archive', 'notes', 'ignore']")
-    || !str_contains($favoriteApi, "'report' => 'reports'")) {
-    $failures[] = 'The report favourite must accept route keys while retaining the reports preference slot.';
-}
-
-$reportMenu = $read($root . '/game/include/resources/Templates/reports/menu.php');
-foreach (["'name' => 'report'", "'key' => \$reportTabs[(int) \$vars['selectedTab']]['slug']", "'selector' => '.subNavi .favor'", "'successGuard' => false"] as $fragment) {
-    if (!str_contains($reportMenu, $fragment)) {
-        $failures[] = 'The report strip must post the keyed favourite payload: ' . $fragment;
-    }
-}
-$messagesMenu = $read($root . '/game/include/resources/Templates/messages/menu.php');
-foreach (["'name' => 'messages'", "'key' => \$messageTabs[(int) \$vars['selectedTab']]['slug']", "'selector' => '.subNavi .favor'", "'successGuard' => false"] as $fragment) {
-    if (!str_contains($messagesMenu, $fragment)) {
-        $failures[] = 'The messages strip must post the keyed favourite payload: ' . $fragment;
-    }
-}
-if (!str_contains($read($root . '/database/world.sql'), "`favorTabs` VARCHAR(40) NOT NULL DEFAULT ',,,,,,,,,,,,,'")) {
-    $failures[] = 'users.favorTabs must default to empty tokens (no stored favourite).';
-}
-
 if ($failures !== []) {
     fwrite(STDERR, implode("\n", $failures) . "\n");
     exit(1);

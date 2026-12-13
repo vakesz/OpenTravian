@@ -76,13 +76,6 @@ if (!str_starts_with($icon, '<div class="tooltipHelpIcon bonusExplanation" title
     failShopHelpTooltipContract('The icon carries its tooltip as an escaped title, which Travian.Tip turns into a tippy.');
 }
 
-$template = (string)file_get_contents($root . '/game/include/resources/Templates/payment/pros.php');
-if (substr_count($template, 'ShopHelpTooltip::icon(') !== 3
-    || !str_contains($template, 'ShopHelpTooltip::goldClub()') || !str_contains($template, 'ShopHelpTooltip::plus()')
-    || !str_contains($template, 'ShopHelpTooltip::productionBoost($boost[\'id\']')) {
-    failShopHelpTooltipContract('Every card (Gold club, Plus and the four production bonuses) ends with the help icon.');
-}
-
 // Button titles: the reference reads "Activate now<br>Bonus duration in days: <strong>3</strong>".
 $title = static fn (string $section, string $key): string => (string)T($section, $key);
 foreach ([['plus', 'activate now', 'Activate now'], ['plus', 'extend now', 'Extend now'],

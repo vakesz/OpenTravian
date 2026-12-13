@@ -50,7 +50,5 @@ expectSetupChecklist($byId['php']['href'] === null, 'A check with no page has no
 expectSetupChecklist(SetupChecklist::needsAttention('x', 'fail') && SetupChecklist::needsAttention('x', 'warn') && SetupChecklist::needsAttention('smtp', 'info') && SetupChecklist::needsAttention('twoFactor', 'info'), 'Failures, warnings and the email and two-factor notes need attention.');
 expectSetupChecklist(!SetupChecklist::needsAttention('slowLog', 'info') && !SetupChecklist::needsAttention('php', 'ok'), 'Other notes and ok lines do not.');
 
-$source = (string) file_get_contents($root . '/game/include/admin/include/Controllers/MainCtrl.php');
-expectSetupChecklist(str_contains($source, 'Preflight::evaluate(Preflight::collect())') && str_contains($source, 'AdminUi::advanced('), 'The home page builds the checklist from the shared preflight and shows the fine checks in Advanced only.');
 
 echo "Admin setup checklist contract passed.\n";

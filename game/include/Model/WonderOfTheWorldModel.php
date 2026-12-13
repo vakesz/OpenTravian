@@ -8,10 +8,12 @@ use Core\Config;
 use Core\Database\DB;
 use Core\Time;
 use Game\Formulas;
+use Game\UserId;
 use function getCustom;
 use function getGameSpeed;
 use function isInstantFinishEnabled;
 use function miliseconds;
+use function nrToUnitId;
 use const MAP_SIZE;
 
 class WonderOfTheWorldModel
@@ -38,6 +40,126 @@ class WonderOfTheWorldModel
         return intdiv(max(0, $level), 20);
     }
 
+    /**
+     * Former hard-coded wave table, retained ONLY as the per-level magnitude curve: deriveWaves() takes each
+     * level's total attack budget and first-wave share from it (and its shape as the no-offender-data fallback).
+     * The waves actually sent are derived from the top offenders' troops, not from these counts directly.
+     */
+    private const LEVEL_CURVE = [
+        5 => [
+            [1 => 0, 3412, 2814, 0, 4156, 3553, 9, 0],
+            [1 => 0, 35, 0, 0, 77, 33, 17, 10]
+        ],
+
+        10 => [
+            [1 => 0, 4314, 3688, 0, 5265, 4621, 13, 0],
+            [1 => 0, 65, 0, 0, 175, 77, 28, 17]
+        ],
+
+        15 => [
+            [1 => 0, 4645, 4267, 0, 5659, 5272, 15, 0],
+            [1 => 0, 99, 0, 0, 305, 134, 40, 25]
+        ],
+
+        20 => [
+            [1 => 0, 6207, 5881, 0, 7625, 7225, 22, 0],
+            [1 => 0, 144, 0, 0, 456, 201, 56, 36]
+        ],
+
+        25 => [
+            [1 => 0, 6004, 5977, 0, 7400, 7277, 23, 0],
+            [1 => 0, 152, 0, 0, 499, 220, 58, 37]
+        ],
+
+        30 => [
+            [1 => 0, 7073, 7181, 0, 8730, 8713, 27, 0],
+            [1 => 0, 183, 0, 0, 607, 268, 69, 45]
+        ],
+
+        35 => [
+            [1 => 0, 7090, 7320, 0, 8762, 8856, 28, 0],
+            [1 => 0, 186, 0, 0, 620, 278, 70, 45]
+        ],
+
+        40 => [
+            [1 => 0, 7852, 6967, 0, 9606, 8667, 25, 0],
+            [1 => 0, 146, 0, 0, 431, 190, 60, 37]
+        ],
+
+        45 => [
+            [1 => 0, 8480, 8883, 0, 10490, 10719, 35, 0],
+            [1 => 0, 223, 0, 0, 750, 331, 83, 54]
+        ],
+
+        50 => [
+            [1 => 0, 8522, 9038, 0, 10551, 10883, 35, 0],
+            [1 => 0, 224, 0, 0, 757, 335, 83, 54]
+        ],
+
+        55 => [
+            [1 => 0, 8931, 8690, 0, 10992, 10624, 32, 0],
+            [1 => 0, 219, 0, 0, 707, 312, 84, 54]
+        ],
+
+        60 => [
+            [1 => 0, 12138, 13013, 0, 15040, 15642, 51, 0],
+            [1 => 0, 318, 0, 0, 1079, 477, 118, 76]
+        ],
+
+        65 => [
+            [1 => 0, 13397, 14619, 0, 16622, 17521, 58, 0],
+            [1 => 0, 345, 0, 0, 1182, 522, 127, 83]
+        ],
+
+        70 => [
+            [1 => 0, 16323, 17665, 0, 20240, 21201, 70, 0],
+            [1 => 0, 424, 0, 0, 1447, 640, 157, 102]
+        ],
+
+        75 => [
+            [1 => 0, 20739, 22796, 0, 25746, 27288, 91, 0],
+            [1 => 0, 529, 0, 0, 1816, 803, 194, 127]
+        ],
+
+        80 => [
+            [1 => 0, 21857, 24180, 0, 27147, 28914, 97, 0],
+            [1 => 0, 551, 0, 0, 1898, 839, 202, 132]
+        ],
+
+        85 => [
+            [1 => 0, 22476, 25007, 0, 27928, 29876, 100, 0],
+            [1 => 0, 560, 0, 0, 1933, 855, 205, 134]
+        ],
+
+        90 => [
+            [1 => 0, 31345, 35053, 0, 38963, 41843, 141, 0],
+            [1 => 0, 771, 0, 0, 2668, 1180, 281, 184]
+        ],
+
+        95 => [
+            [1 => 0, 31720, 35635, 0, 39443, 42506, 144, 0],
+            [1 => 0, 771, 0, 0, 2671, 1181, 281, 184]
+        ],
+
+        96 => [
+            [1 => 0, 32885, 37007, 0, 40897, 44130, 150, 0],
+            [1 => 0, 795, 0, 0, 2757, 1219, 289, 190]
+        ],
+
+        97 => [
+            [1 => 0, 32940, 37099, 0, 40968, 44235, 150, 0],
+            [1 => 0, 794, 0, 0, 2755, 1219, 289, 190]
+        ],
+        98 => [
+            [1 => 0, 33521, 37691, 0, 41686, 44953, 152, 0],
+            [1 => 0, 812, 0, 0, 2816, 1246, 296, 194]
+        ],
+        99 => [
+            [1 => 0, 36251, 40861, 0, 45089, 48714, 165, 0],
+            [1 => 0, 872, 0, 0, 3025, 1338, 317, 208]
+        ]
+    ];
+
     public function attackWWVillage(int $kid, int $level): void
     {
         if (!getCustom('attackWWOnLevelUp')) {
@@ -54,126 +176,10 @@ class WonderOfTheWorldModel
         } elseif ($speed > 1 && $speed <= 3) {
             $speed = 2;
         }
-        // bad, but should work :D
-        // I took the data from my first ww (first .org world)
-        // TODO: get the algorithm from the real travian with the 100 biggest offs and so on
-        $troops = [
-            5 => [
-                [1 => 0, 3412, 2814, 0, 4156, 3553, 9, 0],
-                [1 => 0, 35, 0, 0, 77, 33, 17, 10]
-            ],
-
-            10 => [
-                [1 => 0, 4314, 3688, 0, 5265, 4621, 13, 0],
-                [1 => 0, 65, 0, 0, 175, 77, 28, 17]
-            ],
-
-            15 => [
-                [1 => 0, 4645, 4267, 0, 5659, 5272, 15, 0],
-                [1 => 0, 99, 0, 0, 305, 134, 40, 25]
-            ],
-
-            20 => [
-                [1 => 0, 6207, 5881, 0, 7625, 7225, 22, 0],
-                [1 => 0, 144, 0, 0, 456, 201, 56, 36]
-            ],
-
-            25 => [
-                [1 => 0, 6004, 5977, 0, 7400, 7277, 23, 0],
-                [1 => 0, 152, 0, 0, 499, 220, 58, 37]
-            ],
-
-            30 => [
-                [1 => 0, 7073, 7181, 0, 8730, 8713, 27, 0],
-                [1 => 0, 183, 0, 0, 607, 268, 69, 45]
-            ],
-
-            35 => [
-                [1 => 0, 7090, 7320, 0, 8762, 8856, 28, 0],
-                [1 => 0, 186, 0, 0, 620, 278, 70, 45]
-            ],
-
-            40 => [
-                [1 => 0, 7852, 6967, 0, 9606, 8667, 25, 0],
-                [1 => 0, 146, 0, 0, 431, 190, 60, 37]
-            ],
-
-            45 => [
-                [1 => 0, 8480, 8883, 0, 10490, 10719, 35, 0],
-                [1 => 0, 223, 0, 0, 750, 331, 83, 54]
-            ],
-
-            50 => [
-                [1 => 0, 8522, 9038, 0, 10551, 10883, 35, 0],
-                [1 => 0, 224, 0, 0, 757, 335, 83, 54]
-            ],
-
-            55 => [
-                [1 => 0, 8931, 8690, 0, 10992, 10624, 32, 0],
-                [1 => 0, 219, 0, 0, 707, 312, 84, 54]
-            ],
-
-            60 => [
-                [1 => 0, 12138, 13013, 0, 15040, 15642, 51, 0],
-                [1 => 0, 318, 0, 0, 1079, 477, 118, 76]
-            ],
-
-            65 => [
-                [1 => 0, 13397, 14619, 0, 16622, 17521, 58, 0],
-                [1 => 0, 345, 0, 0, 1182, 522, 127, 83]
-            ],
-
-            70 => [
-                [1 => 0, 16323, 17665, 0, 20240, 21201, 70, 0],
-                [1 => 0, 424, 0, 0, 1447, 640, 157, 102]
-            ],
-
-            75 => [
-                [1 => 0, 20739, 22796, 0, 25746, 27288, 91, 0],
-                [1 => 0, 529, 0, 0, 1816, 803, 194, 127]
-            ],
-
-            80 => [
-                [1 => 0, 21857, 24180, 0, 27147, 28914, 97, 0],
-                [1 => 0, 551, 0, 0, 1898, 839, 202, 132]
-            ],
-
-            85 => [
-                [1 => 0, 22476, 25007, 0, 27928, 29876, 100, 0],
-                [1 => 0, 560, 0, 0, 1933, 855, 205, 134]
-            ],
-
-            90 => [
-                [1 => 0, 31345, 35053, 0, 38963, 41843, 141, 0],
-                [1 => 0, 771, 0, 0, 2668, 1180, 281, 184]
-            ],
-
-            95 => [
-                [1 => 0, 31720, 35635, 0, 39443, 42506, 144, 0],
-                [1 => 0, 771, 0, 0, 2671, 1181, 281, 184]
-            ],
-
-            96 => [
-                [1 => 0, 32885, 37007, 0, 40897, 44130, 150, 0],
-                [1 => 0, 795, 0, 0, 2757, 1219, 289, 190]
-            ],
-
-            97 => [
-                [1 => 0, 32940, 37099, 0, 40968, 44235, 150, 0],
-                [1 => 0, 794, 0, 0, 2755, 1219, 289, 190]
-            ],
-            98 => [
-                [1 => 0, 33521, 37691, 0, 41686, 44953, 152, 0],
-                [1 => 0, 812, 0, 0, 2816, 1246, 296, 194]
-            ],
-            99 => [
-                [1 => 0, 36251, 40861, 0, 45089, 48714, 165, 0],
-                [1 => 0, 872, 0, 0, 3025, 1338, 317, 208]
-            ]
-        ];
+        $troops = self::deriveWaves($level, $this->topOffenderTroopTotals(), self::natarAttackByNr());
         $move = new MovementsModel();
         $cap_kid = Formulas::xy2kid(0, 0);
-        foreach ($troops[$level] as $units) {
+        foreach ($troops as $units) {
             $units = [
                 1  => $units[1] * $speed,
                 2  => $units[2] * $speed,
@@ -202,6 +208,117 @@ class WonderOfTheWorldModel
                 $miliseconds,
                 $miliseconds + Time::SECOND_MS * $time);
         }
+    }
+
+    /**
+     * Natar attack values keyed by unit number (1-8) from the same unit data the battle code uses.
+     *
+     * @return array<int, int>
+     */
+    private static function natarAttackByNr(): array
+    {
+        $attack = [];
+        for ($nr = 1; $nr <= 8; ++$nr) {
+            // Tribe 5 (Natars): the race the waves are sent and resolved with.
+            $attack[$nr] = Formulas::uCombatStats(nrToUnitId($nr, 5))['off'];
+        }
+
+        return $attack;
+    }
+
+    /**
+     * Garrison troop totals (slots 1-8) summed over the villages of the 100 players with the most attack
+     * points this week — the "biggest offs" the former TODO referred to, using the same weekly attack-points
+     * ranking as the top-10 statistics/medals. Enforced and moving troops are not counted: only the `units`
+     * garrisons are queryable in one aggregate here.
+     *
+     * @return array<int, int> troop totals keyed by unit number (1-8)
+     */
+    private function topOffenderTroopTotals(): array
+    {
+        $columns = [];
+        for ($nr = 1; $nr <= 8; ++$nr) {
+            $columns[] = "COALESCE(SUM(u.u$nr), 0) AS u$nr";
+        }
+        $row = DB::getInstance()->query(
+            'SELECT ' . implode(', ', $columns)
+            . ' FROM users us JOIN vdata v ON v.owner = us.id JOIN units u ON u.kid = v.kid'
+            . ' WHERE us.id > ' . UserId::LAST_SYSTEM
+            . ' AND us.id IN (SELECT id FROM users WHERE week_attack_points > 0 ORDER BY week_attack_points DESC, id ASC LIMIT 100)'
+        );
+        $totals = [];
+        $row = $row ? $row->fetch_assoc() : null;
+        for ($nr = 1; $nr <= 8; ++$nr) {
+            $totals[$nr] = (int)($row['u' . $nr] ?? 0);
+        }
+
+        return $totals;
+    }
+
+    /**
+     * Derives the two attack waves for a Wonder level.
+     *
+     * Assumption replacing the unknown reference algorithm: the wave *shape* (which unit numbers carry the
+     * attack) follows the strongest offensive players' current garrison troops, mapped slot-for-slot onto
+     * Natar unit numbers 1-8, while the *magnitude* per level (total attack budget and the first wave's
+     * share of it) stays comparable to the former hard-coded table in LEVEL_CURVE, the only per-level data
+     * in the repo. With no offender troops to shape from, the LEVEL_CURVE waves at that level are returned
+     * unchanged.
+     *
+     * @param array<int, int> $offenderTroopTotals troop totals keyed by unit number (1-8)
+     * @param array<int, int> $natarAttackByNr attack value per unit number (1-8)
+     * @return list<array<int, int>> two waves, each keyed by unit number (1-8)
+     */
+    public static function deriveWaves(int $level, array $offenderTroopTotals, array $natarAttackByNr): array
+    {
+        $curveLevel = self::curveLevelFor($level);
+        [$curveWaveOne, $curveWaveTwo] = self::LEVEL_CURVE[$curveLevel];
+
+        $attackOf = static function (array $wave) use ($natarAttackByNr): float {
+            $total = 0.0;
+            foreach ($wave as $nr => $count) {
+                $total += $count * ($natarAttackByNr[$nr] ?? 0);
+            }
+
+            return $total;
+        };
+        $budgetOne = $attackOf($curveWaveOne);
+        $budgetTwo = $attackOf($curveWaveTwo);
+
+        // Shape: each unit number's share of total attack. Offender troops win when they carry any attack.
+        $shares = [];
+        $offenderAttack = 0.0;
+        for ($nr = 1; $nr <= 8; ++$nr) {
+            $shares[$nr] = ($offenderTroopTotals[$nr] ?? 0) * ($natarAttackByNr[$nr] ?? 0);
+            $offenderAttack += $shares[$nr];
+        }
+        if ($offenderAttack <= 0.0) {
+            return [$curveWaveOne, $curveWaveTwo];
+        }
+
+        $waves = [];
+        foreach ([$budgetOne, $budgetTwo] as $budget) {
+            $wave = [];
+            $shapeTotal = array_sum($shares);
+            for ($nr = 1; $nr <= 8; ++$nr) {
+                $attack = $natarAttackByNr[$nr] ?? 0;
+                $wave[$nr] = $attack > 0 && $shapeTotal > 0.0
+                    ? (int) round($budget * ($shares[$nr] / $shapeTotal) / $attack)
+                    : 0;
+            }
+            $waves[] = $wave;
+        }
+
+        return $waves;
+    }
+
+    /** Nearest LEVEL_CURVE level at or below $level (smallest/largest defined level when outside the curve). */
+    private static function curveLevelFor(int $level): int
+    {
+        $defined = array_keys(self::LEVEL_CURVE);
+        $eligible = array_filter($defined, static fn (int $definedLevel): bool => $definedLevel <= $level);
+
+        return $eligible === [] ? min($defined) : max($eligible);
     }
 
     public function createWWVillages(): void

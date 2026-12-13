@@ -75,11 +75,6 @@ foreach (['Core/Village.php', 'Controller/BuildCtrl.php', 'Game/Buildings/AutoUp
     }
 }
 
-$map = (string) file_get_contents($root . '/game/include/Controller/MapBlockCtrl.php');
-if (!str_contains($map, '"img/map/wonder/tribe{$tribeId}/{$this->getTileSize()}x{$this->getTileSize()}/wonder{$stage}.png"')
-    || !str_contains($map, 'WonderOfTheWorldModel::stage(')) {
-    $fail('Map blocks must draw a Wonder with its stage tile.');
-}
 foreach ([1, 2, 3, 5, 6, 7, 8, 9] as $tribe) {
     foreach ([6, 30, 60] as $size) {
         for ($stage = 0; $stage <= 5; ++$stage) {

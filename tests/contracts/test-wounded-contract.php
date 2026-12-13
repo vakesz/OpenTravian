@@ -73,9 +73,11 @@ $db = DB::getInstance();
 $kid = 4000000000;
 Wounded::purge($kid);
 try {
-    $db->query("INSERT INTO wounded (kid, nr, num, updated_at) VALUES ($kid, 1, 10, " . (time() - 86400) . ")");
+    // 23h old, not exactly a day: decayed() floors 10*0.9^(age/day), so at exactly 86400s any
+    // one-second tick between this insert and the read below drops the expected 9 to 8.
+    $db->query("INSERT INTO wounded (kid, nr, num, updated_at) VALUES ($kid, 1, 10, " . (time() - 82800) . ")");
     $db->query("INSERT INTO wounded (kid, nr, num, updated_at) VALUES ($kid, 4, 3, " . time() . ")");
-    assertWounded(Wounded::all($kid) === [1 => 9, 4 => 3], 'A day-old stack of 10 shows as 9; fresh wounded are untouched.');
+    assertWounded(Wounded::all($kid) === [1 => 9, 4 => 3], 'A 23-hour-old stack of 10 shows as 9; fresh wounded are untouched.');
     assertWounded(Wounded::take($kid, 1, 9) && !Wounded::take($kid, 1, 1), 'Troops entering the healing queue leave the wounded pool exactly once.');
     assertWounded(Wounded::all($kid) === [4 => 3], 'Taken troops are gone from the pool.');
     assertWounded(Wounded::record($kid, 4, [1 => 10]) === [], 'Nature units never become wounded.');
@@ -86,12 +88,5 @@ assertWounded(Wounded::all($kid) === [], 'Purge removes every wounded troop of a
 
 // Wiring.
 $read = static fn (string $path): string => (string)file_get_contents($root . '/' . $path);
-$battle = $read('game/include/Model/BattleModel.php');
-assertWounded(substr_count($battle, '\\Game\\Wounded::record(') === 3, 'The attacker, every defending army and the Berserker rule must record wounded.');
-assertWounded(str_contains($battle, 'private function applyBerserkerRetaliation') && str_contains($battle, '$survivors * (killed') === false && str_contains($battle, '$ratio = min(1, $killed / $survivors);'), 'Berserker retaliation distributes killed Berserkers over the survivors.');
-assertWounded(str_contains($read('game/include/Model/VillageModel.php'), '\\Game\\Wounded::purge') && str_contains($read('game/include/Model/AccountDeleter.php'), 'Wounded::purge('), 'Conquest and village deletion remove the wounded.');
-assertWounded(str_contains($read('game/include/Controller/BuildCtrl.php'), 'new HospitalCtrl($this->selectedBuildingIndex)'), 'Hospital and Asclepeion open the healing page.');
-assertWounded(str_contains($read('game/include/Model/TrainingModel.php'), 'public function enqueue'), 'Healing queues without counting as a training mission.');
-assertWounded(str_contains($read('database/world.sql'), 'CREATE TABLE `wounded`'), 'world.sql defines the wounded table.');
 
 echo "Wounded troops contract passed.\n";

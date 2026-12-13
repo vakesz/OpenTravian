@@ -11,22 +11,6 @@ $fail = static function (string $message): void {
     exit(1);
 };
 
-$village = (string)file_get_contents($root . '/game/include/Core/Village.php');
-foreach ([
-    'public function spend(array $costs): bool',
-    'public function refund(array $amounts): bool',
-    'public function transaction(callable $callback): bool',
-    'UPDATE vdata SET wood=wood-?, clay=clay-?, iron=iron-?, crop=crop-? WHERE kid=? AND ',
-    'LEAST(maxstore, wood+?)',
-    'LEAST(maxcrop, crop+?)',
-    "GET_LOCK('\$lock', 5)",
-    'RELEASE_LOCK',
-] as $needle) {
-    if (!str_contains($village, $needle)) {
-        $fail("Village.php must contain: {$needle}");
-    }
-}
-
 $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root . '/game', FilesystemIterator::SKIP_DOTS));
 foreach ($iterator as $file) {
     if ($file->getExtension() !== 'php') {

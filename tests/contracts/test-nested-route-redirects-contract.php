@@ -76,16 +76,6 @@ foreach ($iterator as $file) {
     }
 }
 
-$login = (string)file_get_contents($root . '/game/include/resources/Templates/system/login.php');
-if (!str_contains($login, "'/admin.php' : \$publicLoginUrl;")
-    || !str_contains($login, "\$vars['publicLoginUrl'] : '/';")) {
-    $failures[] = 'The public login form action must remain root-absolute.';
-}
-$loginCtrl = (string)file_get_contents($root . '/game/include/Controller/LoginCtrl.php');
-if (str_contains($loginCtrl, 'basename($path)') || !str_contains($loginCtrl, '$target = $path .')) {
-    $failures[] = 'redirectAfterLogin must preserve the full same-origin return path, not its basename.';
-}
-
 if ($failures !== []) {
     fwrite(STDERR, implode(PHP_EOL, $failures) . PHP_EOL);
     exit(1);

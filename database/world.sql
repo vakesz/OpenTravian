@@ -1573,6 +1573,7 @@ CREATE TABLE IF NOT EXISTS `users` (
   KEY `sitters` (`sit1Uid`, `sit2Uid`),
   KEY `productionBoostAndPlus` (`plus`, `b1`, `b2`, `b3`, `b4`),
   KEY `idx_access_expand` (`access`, `lastVillageExpand`),
+  KEY `idx_week_attack_points` (`week_attack_points`),
   UNIQUE KEY (`uuid`)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 

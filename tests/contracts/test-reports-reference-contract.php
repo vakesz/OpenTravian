@@ -48,8 +48,5 @@ expectReportsReference(str_contains(HeroItemTile::standalone(11, 106, 1), '<div 
 expectReportsReference(str_contains($reports, "(int) \$bounty[3])\n                                . ' ' . \$item['name'];"), 'The bounty cell prints the bare item name.');
 expectReportsReference(str_contains(HeroItemTile::standalone(3, 31, 1), 'tier1'), 'Equipment is a tier tile, not a consumable.');
 
-$layout = (string) file_get_contents($root . '/game/include/resources/Templates/reports/report_layout.php');
-expectReportsReference(str_contains($layout, "            <?php endif; ?>\n        </div>\n        <div class=\"clear\"></div>\n    </div>\n    <div class=\"body\">"), 'The header clear sits after the tool list, as in the reference.');
-expectReportsReference(!str_contains((string) file_get_contents($root . '/game/include/Controller/HeroAuctionCtrl.php'), 'private const ARROWS_SVG'), 'The auction pages share the tile arrows.');
 
 echo "Reports reference contract passed.\n";

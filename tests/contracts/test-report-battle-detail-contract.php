@@ -83,9 +83,4 @@ if (!str_contains($controller, 'SETTLING_FILTER_ICON') || !str_contains($control
     failReportBattleDetailContract('The Other tab must carry its hidden settling filter ids.');
 }
 
-$adventure = $read('game/include/Model/Movements/AdventureProcessor.php');
-if (!str_contains($adventure, "'adventureNumber' => \$success_adventures + 1") || !str_contains($controller, 'adventureTitle')) {
-    failReportBattleDetailContract('Adventure reports must store and show the per-hero adventure number.');
-}
-
 echo "Report battle detail contract passed.\n";

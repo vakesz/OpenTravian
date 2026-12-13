@@ -39,10 +39,6 @@ tmp-qa/
 
 # Dev-only client test runner (dev/client-tests)
 /dev/client-tests/node_modules/
-# Visual-regression actual and diff images from a failed run (baselines are generated locally and not tracked)
-/tests/visual/baselines/
-/tests/visual/out/
-/dev/asset-format/node_modules/
 /dev/client-tests/.env.local
 /dev/client-tests/.password.local
 *.local.php
@@ -50,6 +46,3 @@ tmp-qa/
 # Local reference-world hosts
 /reference.local
 __pycache__/
-
-# Local agent worktrees (Claude Code); never part of the repository.
-.claude/worktrees/

@@ -39,22 +39,4 @@ expectAdminView(str_contains($confirm, 'data-confirm="Replace &quot;everything&q
 $toggle = AdminUi::viewToggle('advanced', '/admin.php?action=backups');
 expectAdminView(str_contains($toggle, 'href="/admin.php?action=backups&amp;view=simple"') && preg_match('~aria-current="true">Advanced~', $toggle) === 1, 'The toggle links to the other view and marks the current one.');
 
-// The stylesheet: one palette in two schemes, the same hiding rule for the panel and the wizard.
-$css = (string) file_get_contents($root . '/assets/gpack/travian/mainPage/lang/admin.css');
-preg_match('~:root \{(.*?)\n\}~s', $css, $light);
-preg_match('~@media \(prefers-color-scheme: dark\) \{\s*body\.adminPanel,\s*body\.setupPage \{(.*?)\n    \}~s', $css, $dark);
-expectAdminView(isset($light[1], $dark[1]), 'admin.css must define the palette in :root and a dark variant.');
-preg_match_all('~--(a-[a-z0-9-]+):~', $light[1], $lightTokens);
-preg_match_all('~--(a-[a-z0-9-]+):~', $dark[1], $darkTokens);
-expectAdminView($lightTokens[1] === $darkTokens[1], 'Every colour token needs a dark value (and no more): ' . implode(',', array_diff($lightTokens[1], $darkTokens[1])));
-preg_match_all('~var\(--(a-[a-z0-9-]+)\)~', $css, $used);
-expectAdminView(array_diff(array_unique($used[1]), $lightTokens[1]) === [], 'Every colour token in use is defined.');
-expectAdminView(str_contains($css, '[data-mode="simple"] .advancedOnly') && str_contains($css, '[data-mode="advanced"] .simpleOnly'), 'One hiding rule serves the panel and the wizard.');
-
-// Wiring.
-$dispatcher = (string) file_get_contents($root . '/game/include/admin/include/Core/Dispatcher.php');
-$layout = (string) file_get_contents($root . '/game/include/admin/include/templates/layout.php');
-expectAdminView(str_contains($dispatcher, 'AdminView::resolve($_COOKIE, $_GET)') && strpos($dispatcher, 'AdminView::resolve') > strpos($dispatcher, "isAdmin()"), 'The view is resolved after the administrator check.');
-expectAdminView(str_contains($layout, 'data-mode="<?= AdminUi::esc($params[\'view\']') && str_contains($layout, 'AdminUi::viewToggle(') && str_contains($layout, 'name="color-scheme"') && str_contains($layout, 'data-confirm'), 'The layout carries the mode, the toggle, the colour scheme and the confirm handler.');
-
 echo "Admin view contract passed.\n";

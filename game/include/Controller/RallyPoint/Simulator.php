@@ -22,28 +22,9 @@ class Simulator
 
     /**
      * @param array<string, array<int|string, mixed>|bool> $data
-     * @return mixed
      */
     public function init($data)
     {
-        /*$data = array(
-            "R" => false, //is Raid
-        "attacker" => array("kid" => "")
-            "trapped2killed" => array(),
-            "defender" => array(
-                "r" => 1-1, //race - 1
-                "t" => 86400, //traps
-                "p" => 100, //pop
-                "rpLevel" => 20, //residence palace level
-                "wLevel" => 0, //wall level
-                "stone" => 0, //stemez level
-                "artifacts" => array(
-                    "durability" => 0, //Durability artifact effect ;)
-                    "scout" => 0, //Durability artifact effect ;)
-                ),
-            ),
-            "waves" => array() //$no_morale isWW
-        );*/
         $pob = $this->battle->int_check_limit($data['defender'], 'r', 0, 8);
         if ($pob == 3) {
             $data['defender']['t'] = $this->battle->int_check_limit($data['defender'],
@@ -80,12 +61,11 @@ class Simulator
             for ($u = 0; $u < 10; $u++) {
                 $wave['u'][$u] = $this->battle->int_check_limit($wave['u'], $u, 0, 1e99);
             }
-            if ($wave['side'] == "off") { // no more than
-                $wave['u'][8] = min($wave['u'][8], 3); // 3 senators
-                $wave['u'][9] = min($wave['u'][9], 9); // 9 settlers
+            if ($wave['side'] == "off") {
+                $wave['u'][8] = min($wave['u'][8], 3);
+                $wave['u'][9] = min($wave['u'][9], 9);
             }
-            // add hero to units
-            if (!isset($wave['u'][10]) || !$wave['u'][10]) {//fixed.
+            if (!isset($wave['u'][10]) || !$wave['u'][10]) {
                 $wave['u'][10] = isset($wave['h']) && $wave['h'] ? 1 : 0;
             }
             $wave['r'] = $r = $this->battle->int_check_limit($wave, 'r', 0, 8);
@@ -96,11 +76,8 @@ class Simulator
             if ($wave['side'] == "def") {
                 $def_armies[$idx] = $wave;
             }
-            //last one is always offense units process over here
             if ($wave['side'] == "off") {
                 $tr = array_fill(0, 11, 0);
-                // cages
-                //if is cage attack to an unoccupied oasis let's capture units and let the process free
                 if ($data['defender']['r'] == 3 && $def_nature_only && $wave['u'][10] > 0 && $wave['hero']['cages']) {
                     $cages = max(0, (int)$wave['hero']['cages']);
                     $caged = array_fill(0, 10, 0);
@@ -139,7 +116,6 @@ class Simulator
                 if (getGame("ignoreMoralPointsInAttacks")) {
                     $pop_ratio = 1;
                 }
-                // check for recon. operation
                 $sui = Formulas::getSpyId($r + 1) - 1;
                 if ($sui > 0 and array_sum($wave['u']) == $wave['u'][$sui]) {
                     $offense = $wave['u'][$sui] * $this->battle->stat_with_upg(BattleModel::SCOUT_OFF,
@@ -157,7 +133,7 @@ class Simulator
                                 $this->unitStat($r, $sui, 'cu'),
                                 $army['U'][$sui]);
                     }
-                    $defense *= $art_scout_def * round(pow($wall_b, $wl), 3); // wall
+                    $defense *= $art_scout_def * round(pow($wall_b, $wl), 3);
                     if ($defense == 0) {
                         $off_losses = 0;
                     } else {
@@ -169,16 +145,13 @@ class Simulator
                     ]);
                     continue;
                 }
-                // init
                 $b_lvls = $this->target_levels($wave);
                 $info = [];
                 $lone_attacker = array_sum($wave['u']) == 1;
-                // The attacking troops were trapped.
                 if ($data['defender']['t']) {
                     $tr = $this->battle->move_to_traps($wave['u'], $data['defender']['t']);
                 }
                 if (array_sum($tr)) {
-                    ///a little change here for unique IDs in freeing trapped
                     $trapped2killed[($data['attacker']['kid'])] = $tr;
                 }
                 $offense = $this->calc_offense($wave);
@@ -187,7 +160,6 @@ class Simulator
                 }
                 $this->finalize_stats($offense);
                 if (!$offense['t']) {
-                    // The attacking side has no offensive strength.
                     if (array_sum($tr)) {
                         $this->finalize_losses($report, $def_armies, 0, 0, $wave, $tr, ['none_return' => ['']]);
                         continue;
@@ -209,7 +181,6 @@ class Simulator
                 $wall_bonus = round(pow($wall_b, $wl), 3);
                 $pts_ratio = $this->battle->remorale($offense['t'], $defense['t'], $no_morale ? 1 : $pop_ratio, $wall_bonus);
                 $x = pow($pts_ratio, $immensity);
-                // raid
                 if ($data['R'] == TRUE) {
                     $off_losses = 1 / (1 + $x);
                     $def_losses = $x / (1 + $x);
@@ -221,14 +192,12 @@ class Simulator
                     ]);
                     continue;
                 }
-                // normal losses
                 $off_losses = $x ? min(1 / $x, 1) : 1;
                 $def_losses = min($x, 1);
 
                 $siege_percent = $this->battle->sigma(pow($pts_ratio, 1.5));
                 $d = $stone * $art_dur;
-                // using rams
-                if ($wave['u'][6] && $wl) { //if attacker has ram and defender had wall
+                if ($wave['u'][6] && $wl) {
                     $up = $wave['U'][6];
                     $rams = $wave['u'][6];
                     $mwl = $this->battle->early_ramming($wl, $rams, $siege_percent, $up, $d, $wall_dur);
@@ -241,16 +210,14 @@ class Simulator
                         $wall_bonus);
                     $siege_percent = $this->battle->sigma(pow($pts_ratio, 1.5));
                     $x = pow($pts_ratio, $immensity);
-                    // get final wall level
                     $rams = $this->battle->sigma(pow($pts_ratio, $immensity)) * $wave['u'][6];
                     $rams = $this->battle->fixSpeedCataRamEffect($rams, $off_losses, $def_losses);
                     $off_losses = min(1 / $x, 1);
                     $def_losses = min($x, 1);
-                    $info['wall'] = [$wl]; //from level
+                    $info['wall'] = [$wl];
                     $wl = $this->battle->demolish($wl, $rams, $up, $wall_dur, $d);
-                    $info['wall'][1] = $wl; //to level
+                    $info['wall'][1] = $wl;
                 }
-                // using cats
                 if ($wave['u'][7] && $b_lvls[0]) { //if has ram and target is selected
                     $info['bl'] = [];
                     $up = $wave['U'][7];
@@ -261,13 +228,12 @@ class Simulator
                         $cats /= 2;
                         $info['bl'] = [0, 0, $b_lvls[1], $this->battle->demolish($b_lvls[1], $cats, $up, 1, $d),];
                     }
-                    // one target always
-                    $info['bl'][0] = $b_lvls[0]; //from level
+                    $info['bl'][0] = $b_lvls[0];
                     // WW ignores durability artifacts effect
                     if (isset($wave['isWW'])) {
                         $d /= $art_dur;
                     }
-                    $info['bl'][1] = $this->battle->demolish($b_lvls[0], $cats, $up, 1, $d); //to level
+                    $info['bl'][1] = $this->battle->demolish($b_lvls[0], $cats, $up, 1, $d);
                 }
                 $alive_admins = round($wave['u'][8] * (1 - $off_losses));
                 // Every playable tribe has a chief unit; Nature (3) and Natars (4) do not conquer.
@@ -276,24 +242,21 @@ class Simulator
                     $moral_bonus = $no_morale ? 1 : $this->battle->common_morale($pop_ratio);
                     $c = $moral_bonus * $alive_admins / (empty($wave["B"]) || ($r != 1) ? 1 : 2);
                     $info['loy'] = [
-                        round($af[0] * $c), //min
-                        round($af[1] * $c) //max
+                        round($af[0] * $c),
+                        round($af[1] * $c)
                     ];
                 }
                 if ($lone_attacker and $this->lone_dies($offense, $pop_ratio)) {
                     $off_losses = 1;
                 }
-                // Free the owner's or alliance's trapped units.
                 if (!empty($trapped2killed) and $off_losses < 1) {
                     $info['free'] = [];
                     foreach ($trapped2killed as $trapped_unique => $trapped_wave) {
                         $info['free'][$trapped_unique] = ["sum" => array_sum($trapped_wave), "free" => [],];
-                        // Include the hero in the released troops.
                         for ($u = 0; $u < ($trapped_wave[10] ? 11 : 10); $u++) {
                             if (!$trapped_wave[$u]) {
                                 continue;
                             }
-                            //freed num
                             if (!isset($info['free'][$trapped_unique]['free'][$u])) {
                                 $info['free'][$trapped_unique]['free'][$u] = 0;
                             }
@@ -311,10 +274,8 @@ class Simulator
     }
 
     /**
-     * @param mixed $arr
      * @param string $name
      * @param int $limit
-     * @return mixed
      */
     private function art_effect($arr, $name, $limit)
     {
@@ -323,12 +284,8 @@ class Simulator
     }
 
     /**
-     * @param mixed $report
-     * @param mixed $def_armies
      * @param (float|int)|float|int $off_l
      * @param (float|int)|float|int $def_l
-     * @param mixed $offWave
-     * @param mixed $trapped
      * @param array<mixed>|array<string, array<mixed>>|array<string, bool>|array<string, list<string>> $info
      * @param array<mixed>|array<string, array<string, (float|int)>>|array<string, array<string, mixed>>|array<string, mixed> $extra
      */
@@ -365,10 +322,6 @@ class Simulator
         $report [] = $arr;
     }
 
-    /**
-     * @param mixed $wave
-     * @param mixed $losses
-     */
     private function hero_check_kill(&$wave, $losses): int
     {
         if (empty($wave['u'][10])) {
@@ -384,11 +337,6 @@ class Simulator
         }
     }
 
-    /**
-     * @param mixed $army
-     * @param mixed $loss
-     * @return mixed
-     */
     private function get_revived(&$army, $loss)
     {
         if (empty($army['h'])) {
@@ -409,10 +357,6 @@ class Simulator
         return $this->battle->move_to_traps($dead, $bandages);
     }
 
-    /**
-     * @param mixed $wave
-     * @return mixed
-     */
     private function target_levels($wave)
     {
         $bl = [0, 0];
@@ -426,22 +370,14 @@ class Simulator
         return $bl;
     }
 
-    /**
-     * @param mixed $wave
-     * @return mixed
-     */
     private function calc_offense(&$wave)
     {
-        // init
         $offense = ['i' => 0, 'c' => 0, 'b' => 1];
-        // units
         $item_bonus = $this->item_unit_bonus($wave);
         $this->unit_offense($wave, $item_bonus, $offense);
-        // hero
         if (!empty($wave['u'][10])) {
             $this->hero_boni($wave, $offense);
         }
-        // brewery
         if (!empty($wave['C']) && isset($wave['B'])) {
             $offense['b'] *= 1 + (int)$wave['B'] * 0.01;
         }
@@ -452,7 +388,6 @@ class Simulator
     }
 
     /**
-     * @param mixed $wave
      * @return array<int, int>|list<int>
      */
     private function item_unit_bonus($wave)
@@ -478,16 +413,10 @@ class Simulator
         return $item_bonus;
     }
 
-    /**
-     * @param mixed $wave
-     * @param mixed $item_bonus
-     * @param array<mixed> $offense
-     */
     private function unit_offense($wave, $item_bonus, &$offense): void
     {
         $r = $this->battle->int_check_limit($wave, 'r', 0, 8);
         for ($u = 0; $u < 10; $u++) {
-            //changed r<=0 and $u<=7
             $up_level = $r == 3 ? 0 : (($u <= 7) ? $wave['U'][$u] : 0);
             $value = $this->battle->stat_with_upg($this->unitStat($r, $u, 'off'), $this->unitStat($r, $u, 'cu'), $up_level);
             $value += $item_bonus[$u];
@@ -496,10 +425,6 @@ class Simulator
         }
     }
 
-    /**
-     * @param mixed $wave
-     * @param mixed $stats
-     */
     private function hero_boni(&$wave, &$stats): void
     {
         $arm = 0;
@@ -517,9 +442,7 @@ class Simulator
     }
 
     /**
-     * @param mixed $wave
      * @param (float|int) $str
-     * @param mixed $stats
      */
     private function set_hero_stats($wave, $str, &$stats): void
     {
@@ -531,13 +454,6 @@ class Simulator
         $stats['b'] *= 1 + $wave['hero'][($wave['side'] . 'Bonus')] * 0.002;
     }
 
-    /**
-     * @param mixed $wave
-     * @param mixed $s
-     * @param mixed $r
-     * @param mixed $str_add
-     * @return list<(float|int)>|list<mixed>
-     */
     private function hero_str4($wave, $s, $r, $str_add)
     {
         $str = isset($wave['hero']['total_power']) ? $wave['hero']['total_power'] : (100 + $s * ($r ? 80 : 100) + $str_add);
@@ -549,9 +465,6 @@ class Simulator
         return [$str, $str];
     }
 
-    /**
-     * @param mixed $stats
-     */
     private function finalize_stats(&$stats): void
     {
         $stats['i'] *= $stats['b'];
@@ -559,10 +472,6 @@ class Simulator
         $stats['t'] = $stats['i'] + $stats['c'];
     }
 
-    /**
-     * @param mixed $def_armies
-     * @return mixed
-     */
     private function calc_total_defense(&$def_armies)
     {
         $defense = ['i' => 0, 'c' => 0, 'b' => 1];
@@ -572,10 +481,6 @@ class Simulator
         return $defense;
     }
 
-    /**
-     * @param mixed $wave
-     * @param mixed $defense
-     */
     private function calc_defense(&$wave, &$defense): void
     {
         $def = ['i' => 0, 'c' => 0, 'b' => 1];
@@ -594,11 +499,6 @@ class Simulator
         $defense['c'] += $def['c'] * $def['b'];
     }
 
-    /**
-     * @param mixed $wave
-     * @param mixed $item_bonus
-     * @param array<mixed> $def
-     */
     private function unit_defense($wave, $item_bonus, &$def): void
     {
         $r = $this->battle->int_check_limit($wave, 'r', 0, 8);
@@ -620,7 +520,6 @@ class Simulator
     }
 
     /**
-     * @param mixed $offense
      * @param (float|int) $pop_ratio
      */
     private function lone_dies($offense, $pop_ratio): bool

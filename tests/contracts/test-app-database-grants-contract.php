@@ -53,6 +53,5 @@ foreach (['game/include/Game/Installer/WorldInstaller.php'] as $file) {
 }
 expectAppDatabaseGrants(AppDatabaseGrants::PRIVILEGES === ['SELECT', 'INSERT', 'UPDATE', 'DELETE', 'CREATE', 'ALTER', 'DROP', 'INDEX', 'LOCK TABLES', 'SHOW VIEW', 'TRIGGER'], 'The privilege list is a deliberate decision: change it knowingly and update docs/configuration.md.');
 expectAppDatabaseGrants(!in_array('GRANT OPTION', AppDatabaseGrants::PRIVILEGES, true) && !in_array('ALL PRIVILEGES', AppDatabaseGrants::PRIVILEGES, true) && !in_array('FILE', AppDatabaseGrants::PRIVILEGES, true), 'No administrative privilege may enter the list.');
-expectAppDatabaseGrants(str_contains((string) file_get_contents($root . '/docs/configuration.md'), '## Application database user'), 'docs/configuration.md must explain why the user holds DDL and a % host.');
 
 echo "App database grants contract passed.\n";

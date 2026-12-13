@@ -63,12 +63,12 @@ if ($missing !== []) {
 }
 
 /**
- * imports.css is the CDN gpack/692 file. The repository stores it
- * formatted (dev/asset-format/format.mjs, prettier) and the web image re-minifies
- * it, so the contract pins both the SHA-256 of the original reference bytes (kept
- * for provenance) and of the stored formatted file. Equivalence of the two is
- * proven by dev/asset-format/verify-equivalence.mjs. Local-only rules belong in
- * lang/overrides.css. Provenance: ASSET_PROVENANCE.md.
+ * imports.css is the CDN gpack/692 file. The repository stores it formatted
+ * (prettier, printWidth 100) and the web image re-minifies it, so the contract
+ * pins both the SHA-256 of the original reference bytes (kept for provenance)
+ * and of the stored formatted file; their equivalence was proven by minifying
+ * both and comparing after whitespace normalisation. Local-only rules belong
+ * in lang/overrides.css. Provenance: ASSET_PROVENANCE.md.
  */
 $referenceImports = [
     'css_ltr' => [
@@ -87,7 +87,7 @@ foreach ($referenceImports as $directory => $hashes) {
         failGpackStaticAssetContract(
             sprintf(
                 "%s/imports.css must equal the recorded formatted gpack/692 reference (expected %s, got %s). "
-                . "Re-run dev/asset-format/format.mjs on a re-synced file and update the pinned hashes (original reference %s).",
+                . "Re-format a re-synced file with prettier (printWidth 100) and update the pinned hashes (original reference %s).",
                 $directory,
                 $hashes['stored'],
                 $actualHash === false ? 'missing' : $actualHash,

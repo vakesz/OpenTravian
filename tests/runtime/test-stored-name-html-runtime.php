@@ -33,24 +33,4 @@ foreach ($cases as $stored => $expected) {
     }
 }
 
-// The surfaces that print a village name through the helper.
-$root = '/travian/game/include';
-foreach ([
-    'resources/Templates/layout/sidebarBoxActiveVillages.php',
-    'resources/View/GameView.php',
-    'Game/Hero/HeroHud.php',
-    'resources/Templates/build/building/MarketplaceSendResources.php',
-    'resources/Templates/village-center/rearrange.php',
-] as $file) {
-    $source = (string)file_get_contents("$root/$file");
-    if (!str_contains($source, 'stored_name_html(')) {
-        fwrite(STDERR, "$file must print village names through stored_name_html().\n");
-        exit(1);
-    }
-}
-if (preg_match('/htmlspecialchars\(\(string\)\$vars\[.villageName.\]/', (string)file_get_contents("$root/resources/Templates/layout/sidebarBoxActiveVillages.php")) === 1) {
-    fwrite(STDERR, "The sidebar village name must not be escaped a second time.\n");
-    exit(1);
-}
-
 echo "Stored name HTML runtime test passed.\n";

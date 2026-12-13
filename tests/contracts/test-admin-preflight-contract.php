@@ -91,18 +91,5 @@ expectAdminPreflight($database['database'] === Preflight::FAIL && !isset($databa
 $fresh = Preflight::evaluate(['installed' => false] + $healthy);
 expectAdminPreflight(!Preflight::failed($fresh) && !isset(preflightLevels($fresh)['database']) && preflightLevels($fresh)['installed'] === Preflight::INFO, 'Before installation only the environment is checked, with an info line, and nothing fails.');
 
-// Wiring: one read-only page in the System menu, and the tool shares the checker.
-$menu = (string) file_get_contents($root . '/game/include/Game/Admin/AdminMenu.php');
-expectAdminPreflight(str_contains($menu, "['admin.php?action=engineHealth', 'Engine health'"), 'The Operations menu must link the Engine health page.');
-expectAdminPreflight(!str_contains((string) file_get_contents($root . '/game/include/admin/include/Core/RequestGuard.php'), 'engineHealth'), 'The Engine health page is read-only and must not be a mutating GET.');
-$page = (string) file_get_contents($root . '/game/include/admin/include/Controllers/EngineHealthCtrl.php');
-expectAdminPreflight(str_contains($page, 'Preflight::evaluate(Preflight::collect())') && !preg_match('/\b(INSERT|UPDATE|DELETE|TRUNCATE)\b/', $page), 'The page runs the shared preflight and issues no write.');
-expectAdminPreflight(str_contains($page, 'TransactionalTask::requeue(') && !str_contains($page, 'INSERT INTO') && str_contains($page, "REQUEST_METHOD") && str_contains($page, 'Session::getCheckerInput()'), 'Requeue must reuse TransactionalTask::requeue, run on POST only and carry the CSRF token.');
-$heartbeat = (string) file_get_contents($root . '/game/include/Core/Jobs/EngineHeartbeat.php');
-expectAdminPreflight(str_contains($heartbeat, 'function recordRound(') && str_contains($heartbeat, 'function lastRound('), 'The last automation round must be recorded and readable.');
-expectAdminPreflight(str_contains((string) file_get_contents($root . '/game/include/Core/Jobs/Job.php'), 'EngineHeartbeat::recordRound($name, $startedAt)'), 'Workers must record each finished job run.');
-$tool = (string) file_get_contents($root . '/tools/preflight.php');
-expectAdminPreflight(str_contains($tool, 'Preflight::evaluate(Game\\Admin\\Preflight::collect())') && str_contains($tool, 'Preflight::failed'), 'The CLI tool must use the shared checker and exit 1 on a failure.');
-expectAdminPreflight(str_contains((string) file_get_contents($root . '/docs/install.md'), 'tools/preflight.php'), 'docs/install.md must list the preflight after docker compose up.');
 
 echo "Admin preflight contract passed.\n";

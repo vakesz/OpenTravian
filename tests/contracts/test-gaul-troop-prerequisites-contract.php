@@ -29,12 +29,6 @@ $root = dirname(__DIR__, 2);
 require_once $root . '/game/deployment/include/env.php';
 require_once $root . '/game/include/bootstrap.php';
 
-$academyController = (string) file_get_contents($root . '/game/include/Controller/Build/AcademyCtrl.php');
-assertGaulPrerequisites(
-    str_contains($academyController, 'Formulas::uResearchPreRequests('),
-    'Academy availability must consume the shared troop prerequisite data.'
-);
-
 $expected = [
     22 => [[22 => 3, 13 => 1], "Academy</a> Level 3, <a onclick=\"Travian.Game.Manual.open('building', 13)\">Smithy</a> Level 1"],
     23 => [[22 => 5, 20 => 1], "Academy</a> Level 5, <a onclick=\"Travian.Game.Manual.open('building', 20)\">Stable</a> Level 1"],

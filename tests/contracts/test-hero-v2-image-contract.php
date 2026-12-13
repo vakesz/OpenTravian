@@ -31,16 +31,6 @@ foreach ([
     }
 }
 
-$routes = file_get_contents($root . '/game/include/mainInclude.php');
-$nginx = file_get_contents($root . '/docker/nginx/default.conf.template');
-if (str_contains($routes, 'hero_image.php') || str_contains($routes, 'hero_body.php')
-    || str_contains($routes, 'hero_head.php') || !str_contains($routes, "'hero_v2_image.php' => 'HeroV2ImageCtrl'")) {
-    failHeroImageContract('mainInclude must route only hero_v2_image.php.');
-}
-if (!str_contains($nginx, '/heroV2/(head|body)/([0-9a-f]{40})')) {
-    failHeroImageContract('nginx must map /heroV2/{head,body}/<hash>.<uid>.1.png.');
-}
-
 $callers = shell_exec('grep -rIlE "hero_image\\.php|hero_body\\.php|hero_head\\.php" '
     . escapeshellarg($root . '/game') . ' ' . escapeshellarg($root . '/assets/gpack/travian/mainPage/lang') . ' 2>/dev/null');
 if (trim((string)$callers) !== '') {

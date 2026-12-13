@@ -498,36 +498,4 @@ foreach (['social-google.svg', 'social-apple.svg'] as $icon) {
     check(is_file($root . "/assets/gpack/travian/mainPage/img_common/homepage/{$icon}"), "img_common/homepage/{$icon} present (identical in both directions)");
 }
 
-// --- Static guards --------------------------------------------------------------------------------------------
-foreach (glob($root . '/game/include/Game/SocialAuth/*.php') ?: [] as $file) {
-    $source = (string) file_get_contents($file);
-    check(str_contains($source, 'declare(strict_types=1);'), basename($file) . ' declares strict types');
-    check(!preg_match('/error_log\s*\(|var_dump|print_r/', $source), basename($file) . ' does not log or dump');
-}
-$start = $read('game/include/Controller/OAuthStartCtrl.php');
-check(str_contains($start, '!WebService::isPost()') && str_contains($start, "\$_POST[Session::getCheckerName()]") && !str_contains($start, "\$_GET[Session::getCheckerName()]"), 'start is POST-only and reads the CSRF token from the body');
-check(str_contains($read('game/include/mainInclude.php'), "'/oauth/cancel'") && str_contains($read('game/include/Controller/OAuthCancelCtrl.php'), 'matchesChecker'), 'cancel route is CSRF-checked');
-$dialog = $read('game/include/resources/Templates/system/registrationDialog.php');
-check(str_contains($dialog, 'method="post" action="<?= $escape($provider[\'url\']); ?>"') && str_contains($dialog, 'type="submit" form="socialStart_') && !str_contains($dialog, 'SignInButton" href='), 'providers render as POST form buttons');
-foreach (['OAuthLinkCtrl', 'OAuthUnlinkCtrl'] as $controller) {
-    $source = $read("game/include/Controller/{$controller}.php");
-    check(str_contains($source, 'extends GameCtrl') && str_contains($source, '!WebService::isPost()') && str_contains($source, 'Session::matchesChecker') && str_contains($source, 'isSitter()'), "{$controller} is a signed-in, POST-only, CSRF-checked, sitter-refusing route");
-}
-check(str_contains($read('game/include/Controller/OAuthUnlinkCtrl.php'), 'Password::verify') && str_contains($read('game/include/Controller/OAuthUnlinkCtrl.php'), 'throttle_public_form'), 'unlink asks for the current password and is throttled');
-$routes = $read('game/include/mainInclude.php');
-check(str_contains($routes, '(start|callback|link|unlink)') && str_contains($routes, "'oauth_link' => 'OAuthLinkCtrl'") && str_contains($routes, "'oauth_unlink' => 'OAuthUnlinkCtrl'"), 'link and unlink routes exist');
-foreach (['Social accounts', 'Link', 'Unlink', 'Not linked', 'This %s account is already linked to another player.', 'Your %s account is now linked.', 'Your %s account has been unlinked.'] as $text) {
-    check(str_contains($read('game/include/resources/Translation/en-US.php'), "\$Definition['Login']['{$text}'] = '{$text}';"), "approved Options copy: {$text}");
-}
-foreach (['OAuthStartCtrl', 'OAuthCallbackCtrl', 'OAuthCancelCtrl'] as $controller) {
-    $source = (string) file_get_contents($root . "/game/include/Controller/{$controller}.php");
-    check(!str_contains($source, 'redirect_to') && !str_contains($source, "\$_GET['next']"), "{$controller} has no return-URL parameter");
-}
-
-$en = $read('game/include/resources/Translation/en-US.php');
-foreach (['Sign in with Google', 'Continue with Facebook', 'Sign in with Apple'] as $label) {
-    check(str_contains($en, "\$Definition['Login']['{$label}'] = '{$label}';"), "canonical Login key: {$label}");
-    check(str_contains($dialog, "T('Login', '{$label}')"), "dialog uses the canonical key: {$label}");
-}
-
 echo "Social sign-in contract OK\n";

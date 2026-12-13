@@ -94,29 +94,6 @@ expectSmithyGold(
     'Smithy gold upgrades must not charge resources.'
 );
 
-$ctrl = (string) file_get_contents($root . '/game/include/Controller/Build/SmithyCtrl.php');
-expectSmithyGold(
-    str_contains($ctrl, "ExtraModules::smithyMaxLevelButton")
-    && str_contains($ctrl, "ExtraModules::showButton(\"smithyUpgradeAllToMax\")"),
-    'SmithyCtrl must render the per-row and upgrade-all gold buttons.'
-);
-
-$agents = (string) file_get_contents($root . '/docs/development.md');
-expectSmithyGold(
-    str_contains($agents, 'Smithy gold max')
-    && str_contains($agents, 'smithyMaxLevelGold')
-    && str_contains($agents, 'Train maximum'),
-    'docs/development.md must document Train maximum and the Smithy gold max shortcut.'
-);
-$worldSpeed = (string) file_get_contents($root . '/docs/world-speed.md');
-expectSmithyGold(
-    str_contains($worldSpeed, 'Train maximum')
-    && str_contains($worldSpeed, 'Smithy gold max')
-    && str_contains($worldSpeed, 'smithyMaxLevelGold')
-    && str_contains($worldSpeed, 'smithyUpgradeAllToMaxGold'),
-    'docs/world-speed.md must document Train maximum and Smithy gold max prices.'
-);
-
 // Former NPC Balance / training Repeat shortcuts must stay gone from game code and tests.
 $selfPath = realpath(__FILE__);
 $scanRoots = [

@@ -95,14 +95,12 @@ class BuildingAction
         } else if ($item_id == Gid::WONDER_OF_THE_WORLD) {
             (new SummaryModel())->setFirstWWUser($db->fetchScalar('SELECT name FROM users WHERE id=' . $villageRow['owner']));
             $to_level = $level + $levels;
-            if ($to_level > 95) {
-                $WonderOfTheWorld = new WonderOfTheWorldModel();
-                for ($i = 1; $i <= $levels; ++$i) {
-                    $WonderOfTheWorld->attackWWVillage($kid, $to_level);
+            // Natar waves on every fifth level up to 95, then on every level (Knowledge Base art. 225).
+            $WonderOfTheWorld = new WonderOfTheWorldModel();
+            for ($completed = $level + 1; $completed <= $to_level; ++$completed) {
+                if ($completed > 95 || $completed % 5 === 0) {
+                    $WonderOfTheWorld->attackWWVillage($kid, $completed);
                 }
-            } else if ($to_level % 5 == 0) {
-                $WonderOfTheWorld = new WonderOfTheWorldModel();
-                $WonderOfTheWorld->attackWWVillage($kid, $to_level);
             }
             $db->query("UPDATE fdata SET lastWWUpgrade=" . miliseconds() . " WHERE kid={$kid}");
         }

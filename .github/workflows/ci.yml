@@ -29,11 +29,11 @@ jobs:
       - name: Check documentation links
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
-          args: --offline --include-fragments --no-progress README.md docs/*.md tools/README.md tests/README.md database/README.md
+          args: --offline --include-fragments --no-progress README.md docs/*.md tools/README.md tests/README.md
           fail: true
 
-  # The production images are built here, beside the tests, instead of by
-  # dev/check.sh --build. Nothing is pushed or loaded: the build is the check.
+  # The production images are built here, beside the tests. Nothing is
+  # pushed or loaded: the build is the check.
   production-build:
     runs-on: ubuntu-24.04
     timeout-minutes: 30

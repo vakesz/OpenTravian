@@ -27,19 +27,12 @@ class Village
 {
     /** @var \Core\Village|null */
     private static $_self;
-    /** @var array<string, array<mixed>> */
     public $onLoadBuildings = ['normal' => [], 'master' => []];
-    /** @var array<mixed> */
     public $buildings = [];
-    /** @var mixed */
     public $village = [];
-    /** @var mixed */
     public $demolitionTasks = null;
-    /** @var int */
     public $cropLoading = 0;
-    /** @var int */
     public $cropLoadingMaster = 0;
-    /** @var array<string, int> */
     public $workers = [
         'buildsNum' => 0,
         'fieldsNum' => 0,
@@ -67,7 +60,6 @@ class Village
         "Trapper" => [],
         "Cranny" => [],
     ];
-    /** @var array<int, string> */
     public $specialBuildingsName = [
         5 => 'Sawmill',
         6 => 'Brickyard',
@@ -87,13 +79,9 @@ class Village
         44 => 'CommandCenter',
         45 => 'Waterworks',
     ];
-    /** @var \Game\Buildings\BuildingHelper */
     private $helper;
-    /** @var bool */
     private $isSupport = false;
-    /** @var \Core\Database\DBI */
     private $db;
-    /** @var mixed */
     private $session;
 
     /**
@@ -301,7 +289,6 @@ class Village
             }
         }
         if ($quest->getQuest("economy", Quest::ECONOMY_MORE_RESOURCES) == 0) {
-            //One of each to level 1
             $count1 = [
                 sizeof(array_filter($resource_levels[1],
                     function ($x) {
@@ -325,7 +312,6 @@ class Village
             }
         }
         if ($quest->getQuest("economy", Quest::ECONOMY_FIELDS_TO_2) == 0) {
-            //One of each to level 2
             $count2 = [
                 sizeof(array_filter($resource_levels[1],
                     function ($x) {
@@ -360,9 +346,6 @@ class Village
         }
     }
 
-    /**
-     * @return mixed
-     */
     public function getKid()
     {
         return $this->get("kid") == '' ? 0 : $this->get("kid");
@@ -370,7 +353,6 @@ class Village
 
     /**
      * @param string $name
-     * @return mixed
      */
     public function get($name)
     {
@@ -381,10 +363,6 @@ class Village
         return $this->village[$name];
     }
 
-    /**
-     * @param mixed $name
-     * @param mixed $level
-     */
     private function setSpecialBuildingLevel($name, $level): void
     {
         if ($name == 'Cranny' || $name == 'Trapper') {
@@ -429,10 +407,6 @@ class Village
         }
     }
 
-    /**
-     * @param mixed $field
-     * @return mixed
-     */
     public function getField($field)
     {
         return !isset($this->buildings[$field]) ? false : $this->buildings[$field];
@@ -462,24 +436,17 @@ class Village
         return self::$_self;
     }
 
-    /**
-     * @return mixed
-     */
     public function getCP()
     {
         return $this->get("cp");
     }
 
-    /**
-     * @return mixed
-     */
     public function getFieldType()
     {
         return $this->get("fieldtype");
     }
 
     /**
-     * @param mixed $k
      * @return (float|int)|null
      */
     public function calculateResourcesTotalBonusProduction($k)
@@ -509,113 +476,71 @@ class Village
         return $percent + ($oasis * (1 + $waterworks * 5 / 100));
     }
 
-    /**
-     * @return mixed
-     */
     public function getCrannyLvls()
     {
         return $this->specialBuildingsLvl['Cranny'];
     }
 
-    /**
-     * @return mixed
-     */
     public function getTrapperLvls()
     {
         return $this->specialBuildingsLvl['Trapper'];
     }
 
-    /**
-     * @return mixed
-     */
     public function hasMarketPlace()
     {
         return $this->specialBuildingsLvl['Marketplace'];
     }
 
-    /**
-     * @return mixed
-     */
     public function hasWorkshop()
     {
         return $this->specialBuildingsLvl['Workshop'];
     }
 
-    /**
-     * @return mixed
-     */
     public function hasStable()
     {
         return $this->specialBuildingsLvl['Stable'];
     }
 
-    /**
-     * @return mixed
-     */
     public function hasBarracks()
     {
         return $this->specialBuildingsLvl['Barracks'];
     }
 
-    /**
-     * @return mixed
-     */
     public function getPop()
     {
         return $this->get("pop");
     }
 
-    /**
-     * @return mixed
-     */
     public function getHorseDrinkingPoolLvl()
     {
         return $this->specialBuildingsLvl['HorseDrinkingPool'];
     }
 
-    /**
-     * @return mixed
-     */
     public function getCelebration()
     {
         return $this->village['celebration'];
     }
 
-    /**
-     * @return mixed
-     */
     public function getFestival()
     {
         return $this->village['festival'];
     }
 
-    /**
-     * @param mixed $value
-     */
     public function setCelebration($value): void
     {
         $this->village['celebration'] = $value;
     }
 
-    /**
-     * @param mixed $value
-     */
     public function setFestival($value): void
     {
         $this->village['festival'] = $value;
     }
 
-    /**
-     * @return mixed
-     */
     public function getCelebrationType()
     {
         return $this->village['type'];
     }
 
-    /**
-     * @param mixed $type
-     */
     public function setCelebrationType($type): void
     {
         $this->village['type'] = $type;
@@ -627,25 +552,16 @@ class Village
         $this->village['type2'] = $type;
     }
 
-    /**
-     * @return mixed
-     */
     public function getDemolishTask()
     {
         return $this->demolitionTasks;
     }
 
-    /**
-     * @param mixed $value
-     */
     public function setDemolishTask($value): void
     {
         $this->demolitionTasks = $value;
     }
 
-    /**
-     * @param mixed $value
-     */
     public function setCapital($value): void
     {
         $this->village['capital'] = $value;
@@ -653,7 +569,6 @@ class Village
 
     /**
      * @param int $gid
-     * @return list<mixed>|null
      */
     public function getTypeLevel($gid)
     {
@@ -740,9 +655,6 @@ class Village
         return 0;
     }
 
-    /**
-     * @param mixed $field
-     */
     public function getFieldTitleAsString($field): string
     {
         $title = $this->getFieldTitle($field);
@@ -750,7 +662,6 @@ class Village
     }
 
     /**
-     * @param mixed $gid
      * @param (float|int) $nextLevel
      */
     private function renderUpgradeCostTooltip($gid, $nextLevel): string
@@ -769,7 +680,6 @@ class Village
     }
 
     /**
-     * @param mixed $field
      * @return array<string, mixed>|array<string, null>|array<string, string|null>
      */
     public function getFieldTitle($field)
@@ -788,7 +698,6 @@ class Village
             } else {
                 return ['newTitle' => null, 'newText' => T("Buildings", "buildingSites.building")];
             }
-            //free site of rally point or wall or ww
         }
         $data = ['newTitle' => null, 'newText' => null];
         $data['newTitle'] = T("Buildings", "{$building['item_id']}.title") . ' <span class="level">' . T("Buildings", "level") . ' ' . $building['level'] . '</span>';
@@ -902,7 +811,6 @@ class Village
             return false;
         }
         if (!$isMaster) {
-            //finalized
             $commence = $this->getQueueTail((int)$field);
             $duration = Formulas::buildingUpgradeTime($item_id, $nextLevel, $this->getMainBuildingLvl(), $this->isWW());
             $commence += $duration;
@@ -1034,7 +942,6 @@ class Village
 
     /**
      * @param int $item_id
-     * @return mixed
      */
     public function checkArtifactDependencies($item_id)
     {
@@ -1053,7 +960,6 @@ class Village
     /**
      * @param int $item_id
      * @param (float|int)|int $level
-     * @return mixed
      */
     public function checkDependencies($item_id, $level)
     {
@@ -1089,17 +995,11 @@ class Village
         return $production;
     }
 
-    /**
-     * @return (array<mixed>|float|int)
-     */
     public function getCropLoading()
     {
         return $this->cropLoading + $this->cropLoadingMaster;
     }
 
-    /**
-     * @param mixed $costs
-     */
     public function isResourcesAvailable($costs): bool
     {
         $cur_res = $this->getCurrentResources(-1, true);
@@ -1114,7 +1014,6 @@ class Village
     /**
      * @param int $type
      * @param bool $round
-     * @return mixed
      */
     public function getCurrentResources($type = -1, $round = true)
     {
@@ -1167,9 +1066,6 @@ class Village
         return max(time(), $tail);
     }
 
-    /**
-     * @return mixed
-     */
     public function getMainBuildingLvl()
     {
         return $this->specialBuildingsLvl['MainBuilding'];
@@ -1179,8 +1075,6 @@ class Village
      * Atomically debits $costs ([wood, clay, iron, crop]) with a guarded relative
      * UPDATE. Returns false (and changes nothing) when any stock is below its cost.
      * Run it inside {@see transaction()} together with the row that the payment buys.
-     *
-     * @param array<mixed> $costs
      */
     public function spend(array $costs): bool
     {
@@ -1225,7 +1119,7 @@ class Village
     /**
      * What cancelling the queued construction of `$itemId` to `$level` gives back: the cost of the previous level (the
      * full cost for level 1), never more than the order was charged. The abort dialog shows the share as the
-     * wood cost ratio rounded down. See docs/world-speed.md, "Cancelling a construction".
+     * wood cost ratio rounded down. See docs/development.md, Local differences (World speed).
      *
      * @return array{percent:int, amounts:list<int>}
      */
@@ -1244,8 +1138,6 @@ class Village
 
     /**
      * Relative credit, clamped to the warehouse and granary capacity.
-     *
-     * @param array<mixed> $amounts
      */
     public function refund(array $amounts): bool
     {
@@ -1319,8 +1211,6 @@ class Village
 
     /**
      * @return int[]|float[]|null four non-negative amounts, or null when invalid
-     *
-     * @param array<mixed> $costs
      */
     private function normalizeCosts(array $costs): ?array
     {
@@ -1338,8 +1228,6 @@ class Village
 
     /**
      * Stock as read from vdata, before load-time accrual: persistAccruedResources() writes only the difference.
-     *
-     * @var array<int, float>
      */
     private array $loadedStock = [0.0, 0.0, 0.0, 0.0];
 
@@ -1418,7 +1306,6 @@ class Village
     }
 
     /**
-     * @param mixed $cost
      * @param bool $asString
      * @return float|int|string
      */
@@ -1492,9 +1379,6 @@ class Village
         return floor($timeNeeded);
     }
 
-    /**
-     * @return mixed
-     */
     public function getName()
     {
         return $this->get("name");
@@ -1524,7 +1408,6 @@ class Village
     }
 
     /**
-     * @param mixed $fieldId
      * @param bool $complete
      * @param bool $checkOnly
      * @phpstan-impure
@@ -1597,7 +1480,6 @@ class Village
     }
 
     /**
-     * @param mixed $id
      * @return bool|null
      */
     public function removeBuilding($id)
@@ -1657,7 +1539,6 @@ class Village
         if (!$row['isMaster']) {
             $this->recalculateBuildingTimes((int)$row['commence'], (int)$row['building_field']);
         }
-        //update master builder here
         unset($row);
         if ($updateMaster) {
             $master = new MasterBuilder();
@@ -1808,7 +1689,6 @@ class Village
         if ($item_id == Gid::WONDER_OF_THE_WORLD) {
             $field = 99;
         }
-        //fuck u users.
         if ($field == Slot::WALL && !in_array($item_id, \Game\Formulas::WALL_BUILDINGS)) {
             return false;
         } else if ($field == Slot::WONDER && $item_id <> Gid::WONDER_OF_THE_WORLD) {
@@ -1932,7 +1812,6 @@ class Village
 
     /**
      * @param int $item_id
-     * @return mixed
      */
     public function canCreateNewBuild($item_id)
     {
@@ -1952,7 +1831,6 @@ class Village
     }
 
     /**
-     * @param mixed $cost
      * @return array<string, int|null>|array<string, mixed>
      */
     public function contractResourcesLink($cost)
@@ -2010,10 +1888,6 @@ class Village
             },ARRAY_FILTER_USE_BOTH));
     }
 
-    /**
-     * @param mixed $gid
-     * @return array<mixed>
-     */
     public function findBuildingsByGid($gid)
     {
         return array_filter($this->buildings, function($elem) use($gid){

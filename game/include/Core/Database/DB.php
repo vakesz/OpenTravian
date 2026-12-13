@@ -97,9 +97,6 @@ class DB
                 $config->db->charset,
             ];
         }
-        // Never a persistent ("p:") link on the command line: the engine forks its workers, and a
-        // pooled link handed back after fork is the parent's socket, so workers would share it and a
-        // worker's exit would end the parent's session.
         $this->real_connect($this->details[0], $this->details[1], $this->details[2], $this->details[3], 3306, NULL);
         if ($this->mysqli->connect_error) {
             trigger_error("Failed to connect to mysql server thought socket.");

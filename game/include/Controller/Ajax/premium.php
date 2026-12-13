@@ -154,9 +154,6 @@ class premium extends AjaxBase
             'cancelTrainingQueue'     => $config->extraSettings->generalOptions->cancelTrainingQueue->coins,
             'AllianceBonusDonation'   => Config::getProperty("gold", "allianceBonus3xGold"),
 
-            //'upgradeAllResourcesTo20' => Village::getInstance()->isCapital() ? $config->extraSettings->generalOptions->upgradeAllResourcesTo20->coinsCapital : $config->extraSettings->generalOptions->upgradeAllResourcesTo20->coinsNoNCapital,
-            //'upgradeAllResourcesTo30' => $config->extraSettings->generalOptions->upgradeAllResourcesTo30->coins,
-            //'rallyPointTo20'          => $config->extraSettings->generalOptions->rallyPointTo20->coins,
 
         ];
         foreach ($config->extraSettings->moreProtection->packages as $index => $package) {
@@ -480,7 +477,6 @@ class premium extends AjaxBase
      */
     private function buyResources($featureKey): void
     {
-        //TODO: check if resources are full or not
         $config = Config::getInstance();
         $packageId = preg_replace('/[^0-9]/', '', $featureKey);
         $packages = $config->extraSettings->buyResources['packages'];
@@ -518,6 +514,20 @@ class premium extends AjaxBase
             if (!$realPackage['is_single'] || $realPackage['resource'] == $i + 1) {
                 $resources[$i] = ($realPackage['hours']) *  $productionAvg;
             }
+        }
+
+        // Same storage-full handling as oneHourOfProduction(): clamp each
+        // resource to the free space and refuse the purchase when nothing
+        // would actually be delivered.
+        $village = Village::getInstance();
+        $currentResources = $village->getCurrentResources();
+        $limits = [(int) $village->get("maxstore"), (int) $village->get("maxstore"), (int) $village->get("maxstore"), (int) $village->get("maxcrop")];
+        for ($i = 0; $i < 4; ++$i) {
+            $resources[$i] = min($resources[$i], max(0, $limits[$i] - $currentResources[$i]));
+        }
+        if (array_sum($resources) <= 0) {
+            $this->unavailablePremiumAction();
+            return;
         }
 
         $entryLevel = $db->transactionLevel();
@@ -1234,98 +1244,6 @@ class premium extends AjaxBase
             ExtraModules::runAction('smithyUpgradeAllToMax', $this->response, null)
         );
     }
-
-    /*private function rallyPointTo20()
-    {
-        $config = Config::getInstance();
-        if (!$config->extraSettings->generalOptions->rallyPointTo20->enabled) {
-            return;
-        }
-        if (Session::getInstance()->isReallyAdmin()) return;
-        $this->response = [];
-        $this->response['redirectTo'] = '/dorf2.php';
-        $village = Village::getInstance();
-        $db = DB::getInstance();
-        if (!($village->getField(Slot::RALLY_POINT)['item_id'] == 0 || $village->getField(Slot::RALLY_POINT)['level'] < 20)) return;
-        $coins = $config->extraSettings->generalOptions->rallyPointTo20->coins;
-        if (GoldHelper::decreaseGold(Session::getInstance()->getPlayerId(), $coins)) {
-            if ($village->getField(Slot::RALLY_POINT)['item_id'] == 0) {
-                $db->query("UPDATE fdata SET f39t=" . Gid::RALLY_POINT . " WHERE kid=" . $village->getKid());
-                BuildingAction::upgrade($village->getKid(), 39, 20);
-            } else if ($village->getField(Slot::RALLY_POINT)['level'] < 20) {
-                $db->query("DELETE FROM building_upgrade WHERE kid={$village->getKid()} AND building_field=39");
-                $db->query("DELETE FROM demolition WHERE kid={$village->getKid()} AND building_field=39");
-                BuildingAction::upgrade($village->getKid(), Slot::RALLY_POINT, 20 - $village->getField(Slot::RALLY_POINT)['level']);
-            }
-        }
-    }
-
-    private function upgradeAllResourcesTo20()
-    {
-        $config = Config::getInstance();
-        if (!$config->extraSettings->generalOptions->upgradeAllResourcesTo20->enabled) {
-            return;
-        }
-        if (Session::getInstance()->isReallyAdmin()) return;
-        $this->response = [];
-        $this->response['redirectTo'] = '/dorf1.php';
-        $village = Village::getInstance();
-        $done = FALSE;
-        $max = Formulas::buildingMaxLvl(1, $village->isCapital(), false);
-        for ($i = Slot::FIRST_FIELD; $i <= Slot::LAST_FIELD; ++$i) {
-            $up = max($max - $village->getField($i)['level'], 0);
-            if ($up) {
-                $done = TRUE;
-            }
-        }
-        if (!$done) {
-            return;
-        }
-        $coins = $village->isCapital() ? $config->extraSettings->generalOptions->upgradeAllResourcesTo20->coinsCapital : $config->extraSettings->generalOptions->upgradeAllResourcesTo20->coinsNoNCapital;
-        if (GoldHelper::decreaseGold(Session::getInstance()->getPlayerId(), $coins)) {
-            for ($i = Slot::FIRST_FIELD; $i <= Slot::LAST_FIELD; ++$i) {
-                $up = max($max - $village->getField($i)['level'], 0);
-                if ($up) {
-                    $village->buildings[$i]['level'] += $up;
-                    (new BuildingAction())->upgrade($village->getKid(), $i, $up);
-                }
-            }
-        }
-    }
-
-    private function upgradeAllResourcesTo30()
-    {
-        $config = Config::getInstance();
-        if (!$config->extraSettings->generalOptions->upgradeAllResourcesTo30->enabled) {
-            return;
-        }
-        if (Session::getInstance()->isReallyAdmin()) return;
-        $this->response = [];
-        $this->response['redirectTo'] = '/dorf1.php';
-        $village = Village::getInstance();
-        if (!$village->isCapital()) return;
-        $done = FALSE;
-        $max = 30;
-        for ($i = Slot::FIRST_FIELD; $i <= Slot::LAST_FIELD; ++$i) {
-            $up = max($max - $village->getField($i)['level'], 0);
-            if ($up) {
-                $done = TRUE;
-            }
-        }
-        if (!$done) {
-            return;
-        }
-        $coins = $config->extraSettings->generalOptions->upgradeAllResourcesTo30->coins;
-        if (GoldHelper::decreaseGold(Session::getInstance()->getPlayerId(), $coins)) {
-            for ($i = Slot::FIRST_FIELD; $i <= Slot::LAST_FIELD; ++$i) {
-                $up = max($max - $village->getField($i)['level'], 0);
-                if ($up) {
-                    $village->buildings[$i]['level'] += $up;
-                    (new BuildingAction())->upgrade($village->getKid(), $i, $up, true);
-                }
-            }
-        }
-    }*/
 
     private function oneHourOfProduction(): void
     {

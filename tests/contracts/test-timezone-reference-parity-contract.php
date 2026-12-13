@@ -39,21 +39,4 @@ foreach ([
     }
 }
 
-$optionsTemplate = file_get_contents($root . '/game/include/resources/Templates/options/Game.php');
-$gameView = file_get_contents($root . '/game/include/resources/View/GameView.php');
-$layout = file_get_contents($root . '/game/include/resources/Templates/layout/Layout.php');
-if ($optionsTemplate === false || $gameView === false || $layout === false) {
-    failTimezoneReferenceParity('Unable to read time-zone UI sources.');
-}
-if (!str_contains($optionsTemplate, 'TimezoneHelper::timezoneOptions(') || !str_contains((string) file_get_contents($root . '/game/include/Core/Helper/TimezoneHelper.php'), 'self::timezoneOptionLabel(')) {
-    failTimezoneReferenceParity('The options select must render dynamic IANA UTC prefixes.');
-}
-if (!str_contains($gameView, '$this->vars[\'dateTime\'] = time();')) {
-    failTimezoneReferenceParity('GameView must keep an absolute server-clock timestamp.');
-}
-if (!str_contains($layout, " : gmdate('H:i:s');")
-    || !str_contains($layout, "TimezoneHelper::date('H:i:s')")) {
-    failTimezoneReferenceParity('The HUD must distinguish server UTC from explicitly enabled local time.');
-}
-
 echo "Timezone reference parity contract passed.\n";

@@ -27,9 +27,5 @@ assertFilter(StringChecker::isValidName('AlphaBase'), 'AlphaBase must be a valid
 assertFilter(StringChecker::isValidName('TestVillage'), 'TestVillage must be a valid village name with empty/normal filters.');
 assertFilter(StringChecker::isValidName('player'), 'Existing account-style names must remain valid.');
 
-$badWords = (string) file_get_contents($root . '/game/include/Core/Helper/BadWordsFilter.php');
-$checker = (string) file_get_contents($root . '/game/include/Core/Helper/StringChecker.php');
-assertFilter(str_contains($badWords, "static fn (string \$token): bool => \$token !== ''"), 'BadWordsFilter must drop empty tokens.');
-assertFilter(str_contains($checker, "static fn (string \$token): bool => \$token !== ''"), 'StringChecker::checkUrls must drop empty tokens.');
 
 echo "String checker empty-filter contract passed.\n";

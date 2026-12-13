@@ -32,9 +32,7 @@ use function number_format_x;
 
 class HeroAuctionCtrl extends GameCtrl
 {
-    /** @var mixed */
     private $justContent        = false;
-    /** @var mixed */
     private $spreadRandom       = false;
 
     private bool $canTakePlaceInAuction = false;
@@ -81,7 +79,6 @@ class HeroAuctionCtrl extends GameCtrl
             && in_array($_REQUEST['action'], ['buy', 'sell', 'bids'], true)
             ? $_REQUEST['action']
             : ($favouriteAction ?? 'buy');
-        //adding menus.
         $view = new PHPBatchView("hero/AuctionMenu");
         $view->vars['action'] = $action;
         $view->vars['favouriteAction'] = $favouriteAction;
@@ -444,9 +441,6 @@ class HeroAuctionCtrl extends GameCtrl
             . '</svg>';
     }
 
-    /**
-     * @param array<mixed> $row
-     */
     private function renderAuctionBidForm(
         Session $session,
         array $row,
@@ -499,9 +493,6 @@ class HeroAuctionCtrl extends GameCtrl
         return $activeUid > 0 && $activeUid === $session->getPlayerId() ? 'highlighted' : $default;
     }
 
-    /**
-     * @param array<mixed> $row
-     */
     private function renderAuctionHighestBidderBadge(array $row, Session $session): string
     {
         $bidder = trim((string)($row['active_bidder_name'] ?? ''));
@@ -825,9 +816,6 @@ HTML;
         return $items;
     }
 
-    /**
-     * @param mixed $canTakePlaceInAuction
-     */
     private function processBuy($canTakePlaceInAuction): void
     {
         if ($this->spreadRandom) {
@@ -862,6 +850,9 @@ HTML;
                 $current_silver = $silverNow - (int)$db->fetchScalar("SELECT COALESCE(SUM(maxSilver), 0) FROM auction WHERE finish=0 AND activeUid=$uid FOR UPDATE");
                 $visibleAt = is_array($auction) ? (int) ($auction['visible'] ?? 0) : 0;
                 if ($auction === false || $auction['uid'] == $session->getPlayerId() || ($visibleAt > 0 && $visibleAt > time())) {
+                    $this->view->vars['content'] .= '<div class="error">' . T("Auction", "AuctionNotFound") . '</div>';
+                } elseif ($m->sharesIpWith((int) $session->getPlayerId(), (int) $auction['uid'])) {
+                    // Same-IP sellers are hidden from the buy lists; a direct bid on one gets the same answer.
                     $this->view->vars['content'] .= '<div class="error">' . T("Auction", "AuctionNotFound") . '</div>';
                 } elseif ($auction['finish'] || $auction['time'] < time()) {
                     $this->view->vars['content'] .= '<div class="error">' . T("Auction", "AuctionFinished") . '</div>';
@@ -1384,9 +1375,6 @@ HTML;
         $this->view->vars['content'] .= $view->output() . $this->auctionTimerScript();
     }
 
-    /**
-     * @return mixed
-     */
     public function returnContent()
     {
         return $this->view->vars['content'];

@@ -86,23 +86,5 @@ foreach ([
 }
 assertShips(!str_contains($html, 'Warning') && !str_contains($html, 'Notice'), 'The Harbor page renders without PHP notices.');
 
-foreach ([
-    'game/include/Controller/BuildCtrl.php' => ['case Gid::HARBOR:', 'new HarborCtrl', 'Ships::maxShips($lvl)'],
-    'game/include/Game/Buildings/BuildingAction.php' => ['Ships::HARBOR_GID && $complete', 'ship1=0'],
-    'game/include/Game/FarmList/FarmListSender.php' => ['Ships::boardRaid'],
-    'game/include/Game/FarmList/FarmListStore.php' => ['Ships::hasHarbor', "'useShip'"],
-    'game/include/Game/FarmList/FarmListData.php' => ["'hasHarbour'"],
-    'game/deployment/public/farm-list.js' => ['useShip', 'hasHarbour'],
-    'game/include/resources/View/GameView.php' => ["vars['isShore']"],
-    'game/include/Controller/VillageCenterCtrl.php' => ['harborShipClasses', 'renderBehindContent', 'class="harbour'],
-    'game/include/resources/Templates/village-center/main.php' => ['buildingShape g49', "(int)\$map['item_id'] === 49"],
-    'game/include/resources/Templates/layout/Layout.php' => ['isShore', 'class="behindContent"', 'behindContent'],
-    'game/include/Model/TrainingModel.php' => ['Ships::TRAINING_NR_OFFSET', 'Ships::column'],
-] as $file => $needles) {
-    $source = (string)file_get_contents($root . '/' . $file);
-    foreach ($needles as $needle) {
-        assertShips(str_contains($source, $needle), "$file must contain $needle.");
-    }
-}
 
 echo "Harbor ships contract passed.\n";

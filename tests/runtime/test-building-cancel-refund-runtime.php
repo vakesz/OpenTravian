@@ -5,7 +5,7 @@ declare(strict_types=1);
 // Cancelling a queued construction gives back the cost of the previous level (the full cost for level 1),
 // whatever the order's progress: right after queueing, half way and just before it completes. The dialog
 // share is floor(100 * previous wood / new wood). The expected amounts and shares are the ones the
-// reference's abort dialog showed on 2026-11-07 (docs/world-speed.md, "Cancelling a construction").
+// reference's abort dialog showed on 2026-11-07 (see docs/development.md, Local differences).
 
 if (!is_file('/travian/game/deployment/include/env.php')) {
     echo "Building cancel refund runtime skipped outside the php container.\n";

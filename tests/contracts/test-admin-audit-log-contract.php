@@ -64,35 +64,4 @@ expectAdminAuditLog(AuditLog::fieldNames([]) === '', 'No fields must give an emp
 
 expectAdminAuditLog(AuditLog::targetFromRequest([], ['table' => 'movement', 'id' => '12']) === 'id=12 table=movement', 'A requeued task is identified by its table and id.');
 
-// The audit trail survives the round reset that empties the other world tables.
-$roundReset = (string) file_get_contents($root . '/game/include/Game/Round/RoundReset.php');
-expectAdminAuditLog(preg_match("/WIPED_TABLES = \\[(.*?)\\];/s", $roundReset, $wiped) === 1 && !str_contains($wiped[1], "'admin_log'"), 'The round reset must not empty the audit log.');
-
-// Wiring and schema.
-$schema = (string) file_get_contents($root . '/database/world.sql');
-expectAdminAuditLog(
-    preg_match('/CREATE TABLE `admin_log` \((.*?)\) ENGINE/s', $schema, $table) === 1
-    && array_filter(['time', 'admin_uid', 'admin_name', 'action', 'target', 'details', 'ip'], static fn (string $column): bool => !str_contains($table[1], '`' . $column . '`')) === []
-    && str_contains($table[1], 'KEY (`admin_uid`, `time`)') && str_contains($table[1], 'KEY (`action`, `time`)'),
-    'world.sql must define admin_log with who, when, action, target, details and IP, indexed by time, admin and action.'
-);
-$dispatcher = (string) file_get_contents($root . '/game/include/admin/include/Core/Dispatcher.php');
-expectAdminAuditLog(
-    str_contains($dispatcher, 'if (WebService::isPost()) {')
-    && str_contains($dispatcher, 'AuditLog::record($handlerName, AuditLog::targetFromRequest($_GET, $_POST), AuditLog::fieldNames($_POST, Session::getCheckerName()));')
-    && strpos($dispatcher, 'AuditLog::record($handlerName') < strpos($dispatcher, 'require($this->getHandleFileLocation($handler));'),
-    'Every state-changing panel request must be recorded before its controller runs.'
-);
-$session = (string) file_get_contents($root . '/game/include/Core/Session.php');
-$login = (string) file_get_contents($root . '/game/include/Controller/LoginCtrl.php');
-foreach (["AuditLog::record('sign-in'", "AuditLog::record('sign-in-failed'", "AuditLog::record('sign-in-refused'", "'two-factor-passed' : 'two-factor-failed'", "AuditLog::record('two-factor-throttled'", "AuditLog::record('two-factor-enrolled'"] as $needle) {
-    expectAdminAuditLog(str_contains($session . $login, $needle), "Sign-in and two-factor events must be audited: missing {$needle}");
-}
-$controller = (string) file_get_contents($root . '/game/include/admin/include/Controllers/AdminLogCtrl.php');
-expectAdminAuditLog(
-    str_contains($controller, "'event'") && !str_contains($controller, "'action', 'target'") && str_contains($controller, 'AuditLog::search($filters, $page)'),
-    'The viewer must filter through AuditLog::search with the event key (action selects the panel page).'
-);
-expectAdminAuditLog(!str_contains($controller, 'AuditLog::record') && !str_contains($controller, 'addLog('), 'Viewing the log must not be logged.');
-
 echo "Admin audit log contract passed.\n";

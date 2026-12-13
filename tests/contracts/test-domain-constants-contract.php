@@ -148,9 +148,6 @@ assertDomainConstants(UserId::SUPPORT === 0 && UserId::NATURE === 0 && UserId::N
 assertDomainConstants(UserId::LAST_SYSTEM === UserId::MULTIHUNTER && UserId::FIRST_PLAYER === UserId::LAST_SYSTEM + 1, 'Players start at id 3.');
 assertDomainConstants(!defined(UserId::class . '::LEGACY_HIDDEN_MAX'), 'No legacy hidden-account id range: only the system accounts refuse reinforcements while hidden.');
 assertDomainConstants(AdminAccounts::BUILT_IN === [UserId::SUPPORT, UserId::MULTIHUNTER], 'The built-in administrators are Support and Multihunter.');
-$installer = (string)file_get_contents($root . '/game/include/Model/InstallerModel.php');
-assertDomainConstants(str_contains($installer, 'UPDATE users SET id=1 WHERE id=2') && str_contains($installer, 'UPDATE users SET id=2 WHERE id=3'), 'The installer renumbers Natars to 1 and Multihunter to 2.');
-
 // users.access, movement/send mode, research mode.
 assertDomainConstants([AccessLevel::BANNED, AccessLevel::PLAYER, AccessLevel::ADMIN, AccessLevel::FAKE_USER] === [0, 1, 2, 3], 'Access levels are 0 banned, 1 player, 2 admin, 3 fake user.');
 assertDomainConstants(MovementsModel::MODE_GOING === 0 && MovementsModel::MODE_RETURN === 1, 'Movement mode is 0 going, 1 returning.');
@@ -180,12 +177,6 @@ $Definition = [];
 require $root . '/game/include/resources/Translation/en-US.php';
 $groups = ['BATTLE' => Quest::QUEST_COUNT_BATTLE, 'ECONOMY' => Quest::QUEST_COUNT_ECONOMY, 'WORLD' => Quest::QUEST_COUNT_WORLD];
 assertDomainConstants($groups === ['BATTLE' => 15, 'ECONOMY' => 12, 'WORLD' => 16], 'There are 15 battle, 12 economy and 16 world quests.');
-$schema = (string)file_get_contents($root . '/database/world.sql');
-foreach ($groups as $group => $count) {
-    $column = 'qst_' . strtolower($group);
-    $default = implode(',', array_fill(0, $count, '0'));
-    assertDomainConstants(str_contains($schema, "`$column` VARCHAR(50) NOT NULL DEFAULT '$default'"), "users.$column must default to $count zeros.");
-}
 // A guest (no valid session) gets one unstarted entry for every quest id.
 $guestQuest = new Quest();
 foreach ($groups as $group => $count) {

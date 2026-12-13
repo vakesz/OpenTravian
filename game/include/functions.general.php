@@ -29,7 +29,6 @@ function imagecreatetransparent($width, $height)
 
 /**
  * @param string $name
- * @return mixed
  */
 function getDisplay($name)
 {
@@ -39,7 +38,6 @@ function getDisplay($name)
 
 /**
  * @param string $name
- * @return mixed
  */
 function getCustom($name)
 {
@@ -49,7 +47,6 @@ function getCustom($name)
 
 /**
  * @param string $name
- * @return mixed
  */
 function getGame($name)
 {
@@ -59,8 +56,6 @@ function getGame($name)
 
 /**
  * @param string $error
- * @param array<mixed>|list<int|string>|list<mixed> $parameters
- * @return mixed
  */
 function logError($error, $parameters = [])
 {
@@ -71,7 +66,6 @@ function logError($error, $parameters = [])
 
 /**
  * @param array<int, string> $list
- * @return mixed
  */
 function shuffle_assoc($list)
 {
@@ -124,7 +118,6 @@ function ConvertToUTF8($text)
  * Local abuse throttling (replaces the former captcha hooks).
  * Buckets are [key, maxFailures] pairs; counters live in Redis for $window seconds.
  *
- * @param mixed $scope
  * @param string $kind
  * @param bool|string $subject
  */
@@ -136,8 +129,6 @@ function throttle_key($scope, $kind, $subject): string
 /**
  * @param string $scope
  * @param int|null $account
- * @param mixed $unknownIdentity
- * @return list<list<mixed>>
  */
 function login_throttle_buckets($scope, $account, $unknownIdentity = null)
 {
@@ -164,7 +155,6 @@ function login_throttle_buckets($scope, $account, $unknownIdentity = null)
  * Reserve an authentication attempt before password verification. Redis
  * failure deliberately denies the attempt instead of disabling the limit.
  *
- * @param array<mixed> $buckets
  * @return array<string, array<int, list<int|string>>|string>|bool
  */
 function login_throttle_reserve(array $buckets)
@@ -178,9 +168,7 @@ function login_throttle_reserve(array $buckets)
 }
 
 /**
- * @param array<mixed> $reservation
  * @param bool $failed
- * @param mixed $clearPairKey
  */
 function login_throttle_complete(array $reservation, $failed, $clearPairKey = null): bool
 {
@@ -193,7 +181,6 @@ function login_throttle_complete(array $reservation, $failed, $clearPairKey = nu
 }
 
 /**
- * @param array<mixed> $buckets
  * @param bool $failClosed
  */
 function throttle_is_limited(array $buckets, $failClosed = true): bool
@@ -213,7 +200,6 @@ function throttle_is_limited(array $buckets, $failClosed = true): bool
 }
 
 /**
- * @param array<mixed> $buckets
  * @param int $window
  */
 function throttle_hit(array $buckets, $window = 15 * \Core\Time::MINUTE): void
@@ -228,9 +214,6 @@ function throttle_hit(array $buckets, $window = 15 * \Core\Time::MINUTE): void
     }
 }
 
-/**
- * @param mixed $key
- */
 function throttle_clear($key): void
 {
     try {
@@ -262,9 +245,6 @@ function throttle_public_form($scope, $max = 5, $window = \Core\Time::HOUR): boo
     }
 }
 
-/**
- * @return mixed
- */
 function getCheckerInput()
 {
     return Session::getCheckerInput();
@@ -346,16 +326,8 @@ function buildResourcesReward($resources): string
     return $HTML;
 }
 
-/**
- * @param mixed $x
- * @param mixed $after
- * @return mixed
- */
 function number_format_x($x, $after = 1e15)
 {
-    //    if (abs($x) > $after) {
-    //        return number_to_string($x);
-    //    }
     if (!getDisplay('separateNumbers3By3') || !is_numeric($x) || $x == '?') {
         return $x;
     }
@@ -367,10 +339,6 @@ function number_format_x($x, $after = 1e15)
  * number grouping at ordinary world speeds.  At large local speed profiles,
  * raw billions no longer fit in a stock-bar cell; compact suffixes preserve
  * both the value's order of magnitude and the surrounding layout.
- *
- * @param mixed $number
- * @param mixed $threshold
- * @return mixed
  */
 function number_format_compact($number, $threshold = 1e6)
 {
@@ -392,9 +360,6 @@ function number_format_compact($number, $threshold = 1e6)
     return number_to_string($number, $threshold);
 }
 
-/**
- * @return mixed
- */
 function isInstantFinishEnabled()
 {
     return Config::getInstance()->extraSettings->generalOptions->finishTraining->enabled;
@@ -416,7 +381,6 @@ function buildingBenefitTitleAttribute(string $icon): string
 }
 
 /**
- * @param mixed $seconds
  * @param int $type
  * @param bool $noTimerOnTimeout
  * @param bool $critical
@@ -479,8 +443,6 @@ function trainingTimeDisplaySeconds($duration): int
 /**
  * A positive training/healing duration under one second, in milliseconds for display ("21", "0.072"), or null when it
  * is zero or a second or more. Only the millisecond and nanosecond clocks (above x20) store sub-second durations.
- *
- * @param mixed $duration ticks of the current training clock
  */
 function trainingTimeSubSecondMilliseconds($duration): ?string
 {
@@ -503,9 +465,6 @@ function trainingTimeSubSecondMilliseconds($duration): ?string
     return rtrim(rtrim(number_format($ms, $decimals, '.', ''), '0'), '.');
 }
 
-/**
- * @return mixed
- */
 function getDirection()
 {
     return get_language_properties('direction');
@@ -525,8 +484,6 @@ function buildTabUrl(int $slot, int $gid, string $param, $tab): string
 
 /**
  * Embassy tab URL: `/build.php?gid=18&tt=<info|villages_nearby|join>` (no slot id).
- *
- * @param array<mixed> $extra
  */
 function embassyTabUrl(string $tab, array $extra = []): string
 {
@@ -598,33 +555,21 @@ function getSupportTicketUrl(): string
     return getSupportUrl();
 }
 
-/**
- * @return mixed
- */
 function getGameSpeed()
 {
     return getGame('speed');
 }
 
-/**
- * @return mixed
- */
 function getWorldUniqueId()
 {
     return Config::getInstance()->settings->worldUniqueId;
 }
 
-/**
- * @return mixed
- */
 function getWorldId()
 {
     return Config::getInstance()->settings->worldId;
 }
 
-/**
- * @return mixed
- */
 function isServerFinished()
 {
     return Config::getInstance()->dynamic->serverFinished;
@@ -636,7 +581,6 @@ function isServerFinished()
  */
 function generate_guid($trim = true)
 {
-    // Windows
     if (function_exists('com_create_guid') === true) {
         if ($trim === true) {
             return trim(com_create_guid(), '{}');
@@ -645,7 +589,6 @@ function generate_guid($trim = true)
         }
     }
 
-    // OSX/Linux
     if (function_exists('openssl_random_pseudo_bytes') === true) {
         $data = openssl_random_pseudo_bytes(16);
         $data[6] = chr((ord($data[6]) & 0x0f) | 0x40); // set version to 0100
@@ -653,7 +596,6 @@ function generate_guid($trim = true)
         return vsprintf('%s%s-%s-%s-%s-%s%s%s', str_split(bin2hex($data), 4));
     }
 
-    // Fallback (PHP 4.2+)
     mt_srand(make_seed());
     $charid = strtolower(md5(uniqid((string) rand(), true)));
     $hyphen = chr(45); // "-"
@@ -676,9 +618,7 @@ function generate_guid($trim = true)
 
 /**
  * @param string $base
- * @param mixed $Code
  * @param bool|string $Default
- * @return mixed
  */
 function T($base, $Code, $Default = false)
 {
@@ -691,7 +631,6 @@ function T($base, $Code, $Default = false)
 }
 
 /**
- * @param mixed $rate
  * @param int $type
  */
 function multiply_packages($rate, $type = 7): void
@@ -751,10 +690,6 @@ function getDifMilisecondsToSeconds($miliseconds): float
 
 function nanoseconds(): string
 {
-    /*if (function_exists('exec')) {
-        exec('date +%s%N', $nano);
-        return trim($nano[0]);
-    }*/
     $microtime = microtime();
     $comps = explode(' ', $microtime);
     return sprintf('%d%09d', $comps[1] + $comps[0], $comps[0] * 1e9);
@@ -780,7 +715,6 @@ function round5($value): float
 }
 
 /**
- * @param mixed $n
  * @param int $x
  */
 function roundUpToAny($n, $x = 5): float
@@ -797,8 +731,6 @@ function round10($value): float
 }
 
 /**
- * @param mixed $nr
- * @param mixed $tribe
  * @return (float|int)|int
  */
 function nrToUnitId($nr, $tribe)
@@ -814,9 +746,6 @@ function nrToUnitId($nr, $tribe)
     return ($tribe - 1) * 10 + $nr * 1;
 }
 
-/**
- * @param mixed $unitId
- */
 function unitIdToTribe($unitId): int
 {
     if ($unitId <= 10) {
@@ -849,9 +778,6 @@ function unitIdToTribe($unitId): int
     return 0;
 }
 
-/**
- * @param mixed $a
- */
 function unitIdToNr($a): int
 {
     if ($a == \Game\Unit::TRAP) {
@@ -971,8 +897,6 @@ function getAButton($button, $js, $content = null): string
 
 /**
  * @param array<string, int|string>|array<string, mixed>|array<string, string> $button
- * @param mixed $js
- * @param mixed $content
  */
 function getButton($button, $js, $content = null): string
 {
@@ -1135,7 +1059,6 @@ HTML;
 
 function get_button_id(): string
 {
-    //$encode = get_random_string(13);
     static $id = 0;
     static $alpha = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
     ++$id;
@@ -1147,22 +1070,16 @@ function get_button_id(): string
  */
 function get_random_string($length): string
 {
-    // Character List to Pick from
     $chrList = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
-    // Minimum/Maximum times to repeat character List to seed from
     $chrRepeatMin = 1; // Minimum times to repeat the seed string
     $chrRepeatMax = 10; // Maximum times to repeat the seed string
-    // Length of Random String returned
     $chrRandomLength = $length;
 
-    // The ONE LINE random command with the above variables.
     return substr(str_shuffle(str_repeat($chrList, mt_rand($chrRepeatMin, $chrRepeatMax))), 1, $chrRandomLength);
 }
 
 /**
- * @param mixed $seconds
  * @param bool $isTrainingTime
- * @return mixed
  */
 function secondsToString($seconds, $isTrainingTime = false)
 {
@@ -1188,10 +1105,6 @@ function secondsToString($seconds, $isTrainingTime = false)
     return $h . ':' . ($m < 10 ? '0' : '') . $m . ':' . ($s < 10 ? '0' : '') . $s;
 }
 
-/**
- * @param mixed $ms
- * @return mixed
- */
 function milisecondsToString($ms)
 {
     if ($ms % \Core\Time::SECOND_MS == 0) {
@@ -1207,10 +1120,6 @@ function milisecondsToString($ms)
     return $res;
 }
 
-/**
- * @param mixed $ns
- * @return mixed
- */
 function nanosecondsToString($ns)
 {
     if ($ns % 1e9 == 0) {
@@ -1235,9 +1144,6 @@ function get_gpack_cdn_base_url(): string
     return '/gpack/';
 }
 
-/**
- * @return mixed
- */
 function get_gpack_cdn_base_url_with_protocol()
 {
     $baseUrl = get_gpack_cdn_base_url();
@@ -1264,19 +1170,11 @@ function gpack_registry(): array
     return $registry ??= require ROOT_PATH . '../assets/gpack/registry.php';
 }
 
-/**
- * @param mixed $default
- * @return mixed
- */
 function get_gpack_version($default = false)
 {
     return gpack_registry()['default'];
 }
 
-/**
- * @param mixed $version
- * @return mixed
- */
 function get_gpack_folder($version)
 {
     $gpackList = gpack_registry()['list'];
@@ -1323,8 +1221,6 @@ function get_gpack_cdn_mainPage_url($default = false): string
  * target sent from a nested clean route (/hero/attributes) would land under
  * that route. Make local targets root-absolute; leave absolute URLs, query-only
  * and fragment-only targets untouched.
- *
- * @param mixed $url
  */
 function normalizeRedirectTarget($url): string
 {
@@ -1355,8 +1251,6 @@ function redirect($url, $code = 302): void
 /**
  * One map coordinate as the reference prints it: forced left-to-right, and a
  * negative value carries a true minus sign (U+2212) rather than a hyphen.
- *
- * @param mixed $value
  */
 /**
  * A stored player-entered name as HTML text. Names are stored already HTML-escaped (the writers run htmlspecialchars,
@@ -1378,10 +1272,6 @@ function coordinateNumberHTML($value): string
         : $lro . $number . $pdf;
 }
 
-/**
- * @param mixed $x
- * @param mixed $y
- */
 function getCoordinatesHTML($x, $y): string
 {
     $HTML = null;
@@ -1394,7 +1284,6 @@ function getCoordinatesHTML($x, $y): string
 }
 
 /**
- * @param mixed $title
  * @param string $html
  * @param bool $centered
  */
@@ -1485,11 +1374,6 @@ function getTimeZone(): string
     return ($type == 1 ? '+' : '-') . "$h:$m";
 }
 
-/**
- * @param mixed $uri
- * @param mixed $cacheKey
- * @return mixed
- */
 function filemtime_remote_key($uri, $cacheKey)
 {
     $cacheKey = 'fmt:' . $cacheKey;
@@ -1527,7 +1411,6 @@ function filemtime_remote_key($uri, $cacheKey)
 
 /**
  * @param string|null $key
- * @return mixed
  */
 function get_language_properties($key = null)
 {
@@ -1540,9 +1423,6 @@ function get_language_properties($key = null)
     return $langProperties;
 }
 
-/**
- * @return mixed
- */
 function get_locale()
 {
     return get_language_properties('locale');
@@ -1596,7 +1476,6 @@ function getTradeRouteTimeText($value): string
 }
 
 /**
- * @param mixed $row
  * @return array<int, mixed>
  */
 function array_filter_units($row)
@@ -1612,9 +1491,6 @@ function array_filter_units($row)
     return $units;
 }
 
-/**
- * @return mixed
- */
 function is_new_gpack()
 {
     return gpack_registry()['list'][get_gpack_version()]['isNew'];
@@ -1635,7 +1511,6 @@ function game_progress()
 }
 
 /**
- * @param mixed $speed
  * @return (float|int)
  */
 function getGameLengthDays($speed)
@@ -1651,9 +1526,7 @@ function detect_season()
     if (getDisplay('disableSeasons')) {
         return null;
     }
-    //get current month
     $currentMonth = date('m');
-    //retrieve season
     if ($currentMonth >= '03' && $currentMonth <= '05') {
         $season = 'spring';
     } elseif ($currentMonth >= '06' && $currentMonth <= '08') {
@@ -1668,8 +1541,6 @@ function detect_season()
 
 /**
  * @param float|int|string $number
- * @param mixed $after
- * @return mixed
  */
 function number_to_string($number, $after = 0)
 {

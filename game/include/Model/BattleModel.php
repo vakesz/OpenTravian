@@ -236,7 +236,6 @@ class BattleModel
         $this->assocAttacker();
         $this->endProfile("assocAttacker");
 
-        //Checking if there is a village or not
         if (!$this->model->getVillageState($this->row['to_kid'])) {
             $this->sendVillageDoesNotExistsReport();
             $this->returnTroops();
@@ -249,23 +248,19 @@ class BattleModel
         $this->endProfile("assocDefender");
 
 
-        // Checking for unknown defender
         if (!$this->defender['uid'] && !$this->defender['isOasis'] || !$resultDefender) {
             $this->sendVillageDoesNotExistsReport();
             $this->returnTroops();
             $this->profileOutput();
             return;
         }
-        // Checking for multi account
         if ($this->defender['uid'] > UserId::LAST_SYSTEM && $this->attacker['uid'] > UserId::LAST_SYSTEM && $this->defender['uid'] != $this->attacker['uid']) {
             MultiAccount::addMultiAccountLog($this->attacker['uid'], $this->defender['uid'], 3);
         }
         if ($this->row['attack_type'] != MovementsModel::ATTACKTYPE_SPY && TruceDay::isActive()) {
             if ($this->defender['uid'] > UserId::LAST_SYSTEM && $this->attacker['uid'] > UserId::LAST_SYSTEM && $this->attacker['uid'] != $this->defender['uid']) {
                 $this->sendTruceReport(true);
-                //attacker report
                 if (!$this->defender['isOasis'] || $this->defender['isOccupied']) {
-                    //defender report
                     $this->sendTruceReport(false);
                 }
                 $move = new MovementsModel();
@@ -289,10 +284,8 @@ class BattleModel
         $helper = new HeroHelper();
         if ($this->attacker['wave']['units']['num'][Unit::HERO] && $this->defender['isOasis'] && !$this->defender['isOccupied'] && array_sum($this->defender['wave'][0]['units']['num'])) {
             $this->startProfile('cagedAttack');
-            //checking for cages.
             $cages = $helper->getCages($this->attacker['wave']['heroItems']['bag']);
             if ($cages) {
-                //caged attack :>
                 $caged = array_fill(1, Unit::LAST_TROOP, 0);
                 $this->model->move_to_cages($this->defender['wave'][0]['units']['num'], $cages, $caged);
                 $this->finalize_caged_attack($caged);
@@ -311,7 +304,6 @@ class BattleModel
         }
         $sui = Formulas::getSpyId($this->row['race']);
         if ($sui && array_sum($this->attacker['wave']['units']['num']) == $this->attacker['wave']['units']['num'][$sui]) {
-            //spy attack
             $this->startProfile('processScoutAttack');
             $this->processScoutAttack($no_morale, $pop_ratio, $sui, $wall_b);
             $this->endProfile('processScoutAttack');
@@ -354,7 +346,6 @@ class BattleModel
             $defense['t'] += 2 * pow($this->defender['rp'], 2);
         }
 
-        //MARK I
         $defense['t'] += self::BASE_VILLAGE_DEF;
         $defense['t'] += self::WALL_EXTRA[$this->defender['wave'][0]['race']] * $this->defender['wall'];
 
@@ -449,13 +440,11 @@ class BattleModel
 
             $moral = $no_morale ? 1 : $this->model->limit(0.333, pow($pop_ratio, -0.3), 1);
             $cats = $this->attacker['wave']['units']['num'][8] * $siege_percent * $moral;
-            //some fixes for speed servers
             $cats = $this->model->fixSpeedCataRamEffect($cats, $off_losses, $def_losses);
             if (isset($selected[1]) && $selected[1] and $this->attacker['wave']['units']['num'][8] >= 20) { // two targets
                 $cats /= 2;
                 if (!$this->defender['buildings'][$selected[1]]['level']) {
                     unset($targets[1]); //no building with this target exists!
-                    //maybe village totally destroyed!
                 } else {
                     $info['cata'][1] = [
                         $this->defender['buildings'][$selected[1]]['item_id'],
@@ -467,7 +456,6 @@ class BattleModel
                 }
             }
             if ($no_morale) {
-//                $d /= $art_dur;
             }
             if (!$selected[0] || !$this->defender['buildings'][$selected[0]]['level']) {
                 $selected[0] = $this->find_building_by_gid($aims[0], $this->defender['buildings']);
@@ -478,7 +466,6 @@ class BattleModel
                     array_unshift($targets, $targets[1]);
                     unset($targets[1]);
                 }
-                //maybe village totally destroyed!
             } else {
                 $info['cata'][0] = [
                     $this->defender['buildings'][$selected[0]]['item_id'],
@@ -874,7 +861,6 @@ class BattleModel
         if ($num == $total) {
             $this->attacker['wave']['heroItems']['bag'] = 0;
         }
-        //send reinforcement of nature units to village.
         $calculator = new SpeedCalculator();
         $calculator->setFrom($this->row['to_kid']);
         $calculator->setTo($this->row['kid']);
@@ -889,7 +875,6 @@ class BattleModel
         $neededTime = $calculator->calc();
         $move = new MovementsModel();
         $move->addMovement($this->row['to_kid'], $this->row['kid'], 4, $caged, 0, 0, 0, 0, MovementsModel::MODE_GOING, MovementsModel::ATTACKTYPE_REINFORCEMENT, $this->row['end_time'], $this->row['end_time'] + Time::SECOND_MS * $neededTime);
-        //send hero back and send report.
         $helper = new HeroHelper();
         $calculator = new SpeedCalculator();
         $calculator->isReturn();
@@ -966,7 +951,6 @@ class BattleModel
             'info' => $this->raidInfo(),
             'strength' => ['attacker' => (int)$offense, 'defender' => (int)$defense],
         ];
-        //populate info here.
         if ($attacker['total_left'] <= 0) {
             $reportType = NoticeHelper::TYPE_LOST_AS_SPY;
             $tmp = $report;
@@ -1002,7 +986,6 @@ class BattleModel
             }
             NoticeHelper::addNotice($this->attacker['player']['aid'], $this->attacker['uid'], $this->row['kid'], $this->row['to_kid'], $reportType, null, $report, $this->row['end_time_seconds']);
         }
-        //report defender.
         if ($attacker['total_dead'] > 0) {
             if ((!$this->defender['isOasis'] || $this->defender['isOccupied']) && $this->defender['uid'] > UserId::NATURE && $this->attacker['uid'] <> $this->defender['uid']) {
                 $reportType = $reportType == NoticeHelper::TYPE_LOST_AS_SPY ? NoticeHelper::TYPE_WON_SPY_AS_DEFENDER_REFUSED_ATTACKER_SPY : NoticeHelper::TYPE_WON_SPY_AS_DEFENDER_LETTING_ATTACKER_SPY;
@@ -1175,18 +1158,15 @@ class BattleModel
      */
     private function calc_offense(int|float|string $brewery): array
     {
-        // init
         $offense = ['i' => 0, 'c' => 0, 'b' => 1, 't' => 0];
-        // units
         $item_bonus = $this->item_unit_bonus($this->attacker['wave']);
         $this->unit_offense($this->attacker['wave']['race'], $this->attacker['wave']['units'], $item_bonus, $offense);
         $offense['i'] *= $this->attacker['wave']['metallurgy'];
         $offense['c'] *= $this->attacker['wave']['metallurgy'];
-        // hero // added trapped.
+
         if ($this->attacker['wave']['units']['num'][Unit::HERO] - $this->attacker['wave']['units']['trapped'][Unit::HERO]) {
             $this->hero_boni($this->attacker['wave'], $offense, true);
         }
-        // brewery
         if ($brewery) {
             $offense['b'] *= 1 + (int)$brewery * 0.01;
         }
@@ -1204,9 +1184,6 @@ class BattleModel
         if (!in_array($wave['race'], [Tribes::ROMANS, Tribes::TEUTONS, Tribes::GAULS, Tribes::EGYPTIANS, Tribes::HUNS, Tribes::SPARTANS, Tribes::VIKINGS])) {
             return $item_bonus;
         }
-        // set weapon unit bonus
-        //right hand
-        //process right hand item bonus for units.
         if ($wave['units']['num'][Unit::HERO] - ($wave['units']['trapped'][Unit::HERO] ?? 0) > 0 && is_array($wave['heroItems']['rightHand'])) {
             $item = $this->heroItemsModel->getHeroItemProperties($wave['heroItems']['rightHand']['btype'],
                 $wave['heroItems']['rightHand']['type']);
@@ -1230,7 +1207,6 @@ class BattleModel
     private function hero_boni(array $wave, array &$stats, bool $isOffense): void
     {
         $str = 0;
-        // items
         if ($wave['units']['num'][Unit::HERO]) {
             $items = [
                 $wave['heroItems']['leftHand'],
@@ -1567,7 +1543,6 @@ class BattleModel
                         $lossPercent = max($lossPercent, 2);
                     }
                     if ($lossPercent >= min(90, $this->attacker['wave']['hero']['health']) || ($this->attacker['wave']['hero']['health'] - $lossPercent < 1)) {
-                        //updating resources to now.
                         $this->attacker['wave']['units']['dead'][$i] = 1;
                         $upkeep += 6;
                         ResourcesHelper::updateVillageResources($this->row['kid'], true);
@@ -1780,7 +1755,6 @@ class BattleModel
                 $share = $attacker['total_dead_upkeep'] * (($value['net_def_point'] ?? 0) / $this->defender['total_net_def_point']);
             }
             $def_points_share[$value['uid']] = ($def_points_share[$value['uid']] ?? 0) + $share;
-            //logError('Share: %s: %s, net_def=%s', [$value['uid'], $share, $value['net_def_point']]);
             $total = array_sum($value['units']['num']);
             $total_num += $total;
             $modify = [];
@@ -1795,7 +1769,6 @@ class BattleModel
                         $upkeep += 6;
                         $modifiedUpkeep += 6;
                         $total_dead++;
-                        //updating resources to now.
                         ResourcesHelper::updateVillageResources($value['kid'], true);
                         $db->query("UPDATE hero SET health=0 WHERE health>0 AND uid=" . $value['uid']);
 
@@ -1946,7 +1919,6 @@ class BattleModel
 
     private function modifyBounty(): void
     {
-        //modify bounty.
         $total_bounty = $maxCarryLoad = $this->attacker['total_bounty'];
         $resources = $this->get_available_resources_to_raid();
         if ($this->isFarm || $this->defender['uid'] == UserId::NATARS) {
@@ -2037,10 +2009,6 @@ class BattleModel
         }
     }
 
-    /**
-     * @param $defender
-     * @param array<int|string, mixed> $defender
-     */
     private function handleOasisCapture(array $defender): void
     {
         $db = DB::getInstance();
@@ -2131,8 +2099,6 @@ class BattleModel
     }
 
     /**
-     * @param $no_morale
-     * @param $pop_ratio
      * @return bool
      */
     /**
@@ -2182,7 +2148,6 @@ class BattleModel
     {
         $db = DB::getInstance();
         if ($this->row['attack_type'] == MovementsModel::ATTACKTYPE_NORMAL && !$this->defender['isOasis'] && $this->getAlive($this->attacker['wave'], Unit::CHIEF)) {
-            //king.
             if ($this->model->is_capital($this->row['to_kid'])) {
                 $this->info['captureResult'] = CaptureResult::CAPITAL;
             } else {
@@ -2197,11 +2162,6 @@ class BattleModel
         return false;
     }
 
-    /**
-     * @param $no_morale
-     * @param $pop_ratio
-     * @return bool
-     */
     private function handleVillageCaptured(bool|int $no_morale, int|float $pop_ratio): bool
     {
         $captured = false;
@@ -2336,14 +2296,12 @@ class BattleModel
             unset($this->info['free']);
         }
         if ($total_all) {
-            // Remove traps
             $db->query("UPDATE units SET u99=IF(u99-$total_all>0, u99-$total_all, 0) WHERE kid={$this->row['to_kid']}");
         }
     }
 
     private function finalize_troops_return(?string $data = null): bool
     {
-        //need to return units.
         $calculator = new SpeedCalculator();
         $calculator->setFrom($this->row['to_kid']);
         $calculator->setTo($this->row['kid']);
@@ -2406,10 +2364,6 @@ class BattleModel
         return true;
     }
 
-    /**
-     * @param array<int|string, mixed> $attacker
-     * @param array<int|string, mixed> $defender
-     */
     private function sendBattleReports(array $attacker, array $defender, int|float $atk_losses, int|float $def_losses): bool
     {
         $this->startProfile("getDefenderUnitsForReport");
@@ -2444,7 +2398,6 @@ class BattleModel
             $reportType = NoticeHelper::TYPE_LOST_AS_ATTACKER;
         }
         $tmp = $report;
-        //get a temp to save attacker report.
         if ($def_losses < 0.25 && !$attacker['total_left']) {
             if ($this->attacker['uid'] != $this->defender['uid']) {
                 $tmp['defender'] = [$tmp['defender'][0]];//hiding reinforces.
@@ -2489,7 +2442,6 @@ class BattleModel
         } else {
             $reportType = NoticeHelper::TYPE_LOST_AS_DEFENDER_WITH_CASUALTIES;
         }
-        //sending reinforces owners a report.
         $uid = [];
         foreach ($this->defender['wave'] as $k) {
             if ($k['race'] == Tribes::NATURE || !$k['isEnforce'] || !$k['isForeign'] || $k['uid'] == $this->defender['uid']) {
@@ -2501,7 +2453,6 @@ class BattleModel
         $tmp = $report;
         unset($tmp['info']['escape']);
         if (sizeof($uid) >= 20 && $reportType == NoticeHelper::TYPE_LOST_AS_DEFENDER_WITHOUT_CASUALTIES) {
-            //do nothing
         } else {
             foreach ($uid as $u) {
                 $tmp['defender'] = $this->filter_units_for_player($u);
@@ -2540,9 +2491,6 @@ class BattleModel
         return true;
     }
 
-    /**
-     * @return array<int|string, mixed>
-     */
     private function filter_units_for_player(int|string $uid): array
     {
         $assoc[] = [

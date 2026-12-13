@@ -74,6 +74,36 @@ class AuctionModel
         return ' AND (' . $column . '=0 OR ' . $column . '<=' . time() . ')';
     }
 
+    /**
+     * SQL excluding auctions whose seller shares a recorded IP with $uid in `log_ip` — the same same-IP
+     * relation Core\Helper\IPTracker::checkForSameIP tests (any recorded address, no time window, mirroring
+     * that helper's executable behaviour). IPs are not stored on auction/bids rows, so `log_ip` is the only
+     * in-repo source; system auctions (uid 0) have no log_ip rows and stay visible.
+     */
+    private function sameIpSellerExclusionSql(int $uid, string $alias = ''): string
+    {
+        $seller = ($alias === '' ? 'auction' : $alias) . '.uid';
+
+        return ' AND NOT EXISTS (SELECT 1 FROM log_ip mine JOIN log_ip theirs ON theirs.ip = mine.ip'
+            . " WHERE mine.uid=$uid AND theirs.uid=$seller)";
+    }
+
+    /**
+     * Whether $uid and $otherUid share a recorded address in `log_ip` (the per-pair form of
+     * sameIpSellerExclusionSql, for rejecting a direct bid on a hidden same-IP auction).
+     */
+    public function sharesIpWith(int $uid, int $otherUid): bool
+    {
+        if ($uid <= 0 || $otherUid <= 0 || $uid === $otherUid) {
+            return false;
+        }
+
+        return (bool) DB::getInstance()->fetchScalar(
+            'SELECT EXISTS(SELECT 1 FROM log_ip mine JOIN log_ip theirs ON theirs.ip = mine.ip'
+            . " WHERE mine.uid=$uid AND theirs.uid=$otherUid)"
+        );
+    }
+
     /** @var list<int> players already given a spread-out auction item in this run */
     private static array $given_user_ids = [];
 
@@ -439,16 +469,14 @@ class AuctionModel
 
     public function getTotalBuyAuction(int $uid, int|string $filter): int
     {
-        //TODO: ip tables!
-        $where = 'finish=0 AND uid!=' . $uid . $this->visibleAuctionSql() . $this->auctionFilterClause($filter);
+        $where = 'finish=0 AND uid!=' . $uid . $this->visibleAuctionSql() . $this->sameIpSellerExclusionSql($uid) . $this->auctionFilterClause($filter);
 
         return (int) DB::getInstance()->fetchScalar("SELECT COUNT(id) FROM auction WHERE {$where}");
     }
 
     public function getBuyAuction(int $uid, int $page, int $pageSize, int|string $filter): mysqli_result|bool
     {
-        //TODO: ip tables!
-        $where = 'finish=0 AND uid!=' . $uid . $this->visibleAuctionSql() . $this->auctionFilterClause($filter);
+        $where = 'finish=0 AND uid!=' . $uid . $this->visibleAuctionSql() . $this->sameIpSellerExclusionSql($uid) . $this->auctionFilterClause($filter);
 
         return DB::getInstance()->query('SELECT * FROM auction WHERE ' . $where . ' ORDER BY time ASC LIMIT ' . (($page - 1) * $pageSize) . ', ' . $pageSize);
     }
@@ -459,7 +487,7 @@ class AuctionModel
      */
     public function getAllBuyAuctionGroups(int $uid, int|string $filter): mysqli_result|bool
     {
-        $where = 'finish=0 AND uid!=' . $uid . $this->visibleAuctionSql() . $this->auctionFilterClause($filter);
+        $where = 'finish=0 AND uid!=' . $uid . $this->visibleAuctionSql() . $this->sameIpSellerExclusionSql($uid) . $this->auctionFilterClause($filter);
 
         return DB::getInstance()->query(
             'SELECT btype, type, COUNT(*) AS auction_count, MIN(time) AS next_finish, MIN(silver) AS next_price, '
@@ -481,7 +509,7 @@ class AuctionModel
             'SELECT auction.*, users.name AS active_bidder_name FROM auction '
             . 'LEFT JOIN users ON users.id=auction.activeUid '
             . 'WHERE auction.finish=0 AND auction.uid!=' . $uid
-            . $this->visibleAuctionSql('auction')
+            . $this->visibleAuctionSql('auction') . $this->sameIpSellerExclusionSql($uid, 'auction')
             . ' AND auction.type=' . $type
             . ' ORDER BY auction.time ASC, auction.id ASC LIMIT ' . $offset . ', ' . max(1, $pageSize)
         );
@@ -491,7 +519,7 @@ class AuctionModel
     {
         return (int)DB::getInstance()->fetchScalar(
             'SELECT COUNT(*) FROM auction WHERE finish=0 AND uid!=' . $uid
-            . $this->visibleAuctionSql()
+            . $this->visibleAuctionSql() . $this->sameIpSellerExclusionSql($uid)
             . ' AND type=' . $type
         );
     }
@@ -504,7 +532,7 @@ class AuctionModel
         $result = DB::getInstance()->query(
             'SELECT MIN(silver) AS lowest, AVG(silver) AS average, MAX(silver) AS highest '
             . 'FROM auction WHERE finish=0 AND uid!=' . $uid
-            . $this->visibleAuctionSql()
+            . $this->visibleAuctionSql() . $this->sameIpSellerExclusionSql($uid)
             . ' AND type=' . $type
         );
         $prices = $result instanceof mysqli_result ? $result->fetch_assoc() : null;
@@ -549,7 +577,7 @@ class AuctionModel
         $result = DB::getInstance()->query(
             'SELECT btype, type, COUNT(*) AS auction_count FROM auction'
             . ' WHERE finish=0 AND uid!=' . $uid
-            . $this->visibleAuctionSql()
+            . $this->visibleAuctionSql() . $this->sameIpSellerExclusionSql($uid)
             . ' GROUP BY btype, type'
         );
         $counts = [];

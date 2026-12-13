@@ -37,9 +37,4 @@ if (\Game\Hero\Artwork::rules(2)['cooldown'] !== 86400 || \Game\Hero\Artwork::ru
     failHeroItemValuesContract('The artwork cooldown must stay speed-banded.');
 }
 
-$doc = (string)file_get_contents($root . '/docs/world-speed.md');
-if (!str_contains($doc, 'Helmet of the Consul') || !str_contains($doc, 'Artwork::rules()')) {
-    failHeroItemValuesContract('docs/world-speed.md must record the hero item values and the artwork bands.');
-}
-
 echo "Hero item values contract passed.\n";

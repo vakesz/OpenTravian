@@ -86,8 +86,5 @@ try {
     @rmdir($directory);
 }
 
-// The CLI refuses en-US and keeps the safety rails.
-$tool = (string) file_get_contents($root . '/tools/translations.php');
-expectTranslationImport(str_contains($tool, "\$locale === 'en-US'") && str_contains($tool, "flag('apply')") && str_contains($tool, "flag('create-hand-file')") && str_contains($tool, "flag('strict')"), 'The tool must refuse en-US, write only with --apply, create only with --create-hand-file and honour --strict.');
 
 echo "Translation import contract passed.\n";

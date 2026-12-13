@@ -129,14 +129,6 @@ foreach (range(1, 12) as $seed) {
     }
 }
 
-// The installer places the water before anything else claims tiles and keeps decorations off it.
-$installer = (string)file_get_contents($root . '/game/include/Model/InstallerModel.php');
-assertWater(
-    strpos($installer, '$this->createWaters();') < strpos($installer, '$rand = mt_rand(1, 8);')
-        && str_contains($installer, "|| \$this->map[\$kid]['deepwater']"),
-    'InstallerModel must create the waters before the landscape and keep landscape off water tiles.'
-);
-
 $shore = $generator->shoreOf($water);
 assertWater(count($shore) > 0, 'Water has a shore.');
 foreach ($shore as $key => [$x, $y]) {

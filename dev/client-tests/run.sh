@@ -7,15 +7,20 @@
 # Browser tests (those that require "playwright") read E2E settings from the
 # gitignored dev/client-tests/.env.local; see .env.example. Install once:
 #   cd dev/client-tests && npm ci && npx playwright install chromium
+# First-party JS is linted with oxlint (pinned here, configured by the root
+# .oxlintrc.json) before the tests run.
 set -eu
 
 here=$(cd "$(dirname "$0")" && pwd)
 root=$(cd "$here/../.." && pwd)
 
-if [ ! -d "$here/node_modules/playwright" ]; then
+if [ ! -d "$here/node_modules/playwright" ] || [ ! -x "$here/node_modules/.bin/oxlint" ]; then
     echo "Run 'npm ci && npx playwright install chromium' in dev/client-tests first." >&2
     exit 2
 fi
+
+echo "== oxlint"
+(cd "$root" && "$here/node_modules/.bin/oxlint" --deny-warnings)
 
 if [ -f "$here/.env.local" ]; then
     set -a

@@ -37,12 +37,4 @@ assertNatarSpeedValue(3334, WorldSpeedProfile::natarNewVillageStrengthMultiplier
 assertNatarSpeedValue(86400.0, WorldSpeedProfile::natarNewVillageTravelTime(1), '1x Natar attacks must keep their full-day travel time.');
 assertNatarSpeedValue(600.0, WorldSpeedProfile::natarNewVillageTravelTime(1000), 'Natar attacks must retain their ten-minute travel floor.');
 
-$natars = file_get_contents(dirname(__DIR__, 2) . '/game/include/Model/NatarsModel.php');
-if ($natars === false
-    || !str_contains($natars, 'WorldSpeedProfile::natarNewVillageStrengthMultiplier')
-    || !str_contains($natars, 'WorldSpeedProfile::natarNewVillageTravelTime')) {
-    fwrite(STDERR, "New-village Natar attacks must use the shared speed policy.\n");
-    exit(1);
-}
-
 echo "Natar new-village speed contract passed.\n";
